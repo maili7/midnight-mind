@@ -287,3 +287,273 @@ body {
         font-size: 14px;
     }
 }
+
+/* =====================================
+   MIDNIGHT MIND
+   PUZZLE GAME INTERFACE
+===================================== */
+
+.puzzle-interface {
+    width: 100%;
+    max-width: 700px;
+    margin: auto;
+    text-align: center;
+    animation: puzzleAppear 0.5s ease;
+}
+
+@keyframes puzzleAppear {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* PUZZLE HEADER */
+
+.puzzle-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.puzzle-category {
+    color: var(--cyan);
+    background: rgba(101, 217, 232, 0.08);
+    border: 1px solid rgba(101, 217, 232, 0.25);
+    padding: 8px 14px;
+    border-radius: 30px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.level-counter {
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+/* PROGRESS BAR */
+
+.puzzle-progress {
+    width: 100%;
+    height: 6px;
+    background: #26334a;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 35px;
+}
+
+.puzzle-progress div {
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        var(--accent),
+        var(--cyan)
+    );
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+/* PUZZLE CONTENT */
+
+.puzzle-symbol {
+    font-size: 55px;
+    margin-bottom: 20px;
+    filter: drop-shadow(
+        0 0 18px rgba(155, 140, 255, 0.45)
+    );
+}
+
+.puzzle-interface h3 {
+    font-size: clamp(22px, 4vw, 32px);
+    line-height: 1.4;
+    margin-bottom: 15px;
+}
+
+.puzzle-description {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 30px;
+    line-height: 1.8;
+}
+
+/* ANSWER FORM */
+
+#answerForm {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+#answerInput {
+    width: 100%;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    outline: none;
+    background: #080d18;
+    color: var(--text);
+    font-size: 15px;
+    transition: border-color 0.3s;
+}
+
+#answerInput:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 15px rgba(155, 140, 255, 0.12);
+}
+
+#answerInput::placeholder {
+    color: #68758c;
+}
+
+/* GAME BUTTONS */
+
+.submit-answer {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 7px;
+    background: linear-gradient(
+        110deg,
+        var(--accent),
+        var(--cyan)
+    );
+    color: #080b14;
+    font-weight: 900;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: transform 0.3s, filter 0.3s;
+}
+
+.submit-answer:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+
+.hint-button {
+    margin-top: 20px;
+    padding: 12px 18px;
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    transition: background 0.3s;
+}
+
+.hint-button:hover:not(:disabled) {
+    background: rgba(155, 140, 255, 0.12);
+}
+
+.hint-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* ANSWER FEEDBACK */
+
+.game-feedback {
+    min-height: 28px;
+    margin-top: 18px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.game-feedback.correct {
+    color: #62d6a4;
+}
+
+.game-feedback.incorrect {
+    color: #ff7f91;
+}
+
+/* GAME INFORMATION */
+
+.game-information {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+/* COMPLETION SCREEN */
+
+.completion-screen {
+    width: 100%;
+    max-width: 550px;
+    margin: auto;
+    text-align: center;
+    animation: puzzleAppear 0.6s ease;
+}
+
+.completion-icon {
+    font-size: 75px;
+    margin-bottom: 20px;
+    filter: drop-shadow(
+        0 0 25px rgba(155, 140, 255, 0.6)
+    );
+}
+
+.completion-screen h3 {
+    font-size: clamp(22px, 4vw, 32px);
+    margin-bottom: 15px;
+}
+
+.completion-screen p {
+    color: var(--muted);
+    line-height: 1.8;
+}
+
+.final-score {
+    margin: 30px 0;
+    padding: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface-light);
+    border-radius: 8px;
+    color: var(--cyan);
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+/* MOBILE GAME DESIGN */
+
+@media (max-width: 600px) {
+
+    .puzzle-header {
+        align-items: flex-start;
+    }
+
+    .puzzle-symbol {
+        font-size: 45px;
+    }
+
+    .puzzle-interface h3 {
+        font-size: 23px;
+    }
+
+    .game-information {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .completion-icon {
+        font-size: 60px;
+    }
+}
