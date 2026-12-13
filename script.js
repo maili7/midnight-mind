@@ -115,18 +115,16 @@ function saveProgress() {
 
 // LOAD SAVED PROGRESS
 
-function loadProgress() {
+// LOAD SAVED PROGRESS
 
-    const saved = localStorage.getItem(
-        "midnightMindProgress"
-    );
+function loadProgress() {
+    const saved = localStorage.getItem("midnightMindProgress");
 
     if (!saved) {
-        return;
+        return false;
     }
 
     try {
-
         const progress = JSON.parse(saved);
 
         if (
@@ -136,7 +134,6 @@ function loadProgress() {
             Number.isFinite(progress.score) &&
             Array.isArray(progress.hintsUsed)
         ) {
-
             currentLevel = progress.currentLevel;
             score = progress.score;
 
@@ -146,16 +143,16 @@ function loadProgress() {
                     level >= 0 &&
                     level < puzzles.length
             );
+
+            return true;
         }
-
     } catch (error) {
-
         console.error("Could not load saved progress:", error);
-
     }
+
+    localStorage.removeItem("midnightMindProgress");
+    return false;
 }
-
-
 // START THE GAME
 
 function startGame() {
@@ -559,4 +556,47 @@ if (globalTab && personalTab) {
 }
 
 // INITIALIZE THE GAME
-loadProgress();
+
+const hasSavedProgress = loadProgress();
+
+if (hasSavedProgress) {
+    gameArea.innerHTML = `
+        <div class="resume-screen">
+            <div class="mystery-icon">🌙</div>
+
+            <h3>YOUR JOURNEY AWAITS</h3>
+
+            <p>
+                You have unfinished challenges.
+                Continue where you left off?
+            </p>
+
+            <div class="resume-details">
+                <span>LEVEL ${currentLevel + 1}</span>
+                <span>SCORE: ${score}</span>
+            </div>
+
+            <button
+                type="button"
+                class="submit-answer"
+                id="resumeGame"
+            >
+                CONTINUE GAME →
+            </button>
+
+            <button
+                type="button"
+                class="hint-button"
+                id="newGame"
+            >
+                START A NEW GAME
+            </button>
+        </div>
+    `;
+
+    document.getElementById("resumeGame")
+        .addEventListener("click", startGame);
+
+    document.getElementById("newGame")
+        .addEventListener("click", resetGame);
+}
