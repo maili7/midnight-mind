@@ -179,6 +179,7 @@ function startGame() {
 
 function displayPuzzle() {
     answerLocked = false;
+   
     const puzzle = puzzles[currentLevel];
 
     gameArea.innerHTML = `
@@ -474,18 +475,52 @@ function finishGame() {
         .addEventListener("click", resetGame);
 
 }
+// END GAME WHEN ALL LIVES ARE LOST
 
+function endGame() {
+    gameFinished = true;
+    gameStarted = false;
+
+    localStorage.removeItem("midnightMindProgress");
+
+    gameArea.innerHTML = `
+        <div class="completion-screen">
+
+            <div class="completion-icon">💔</div>
+
+            <h3>YOUR JOURNEY ENDS HERE.</h3>
+
+            <p>
+                You ran out of lives.
+                Every mystery deserves another attempt.
+            </p>
+
+            <div class="final-score">
+                FINAL SCORE: ${score}
+            </div>
+
+            <button
+                type="button"
+                class="submit-answer"
+                id="playAgain"
+            >
+                TRY AGAIN →
+            </button>
+
+        </div>
+    `;
+
+    document.getElementById("playAgain")
+        .addEventListener("click", resetGame);
+}
 
 // RESTART THE GAME
 
 function resetGame() {
 
     currentLevel = 0;
-
     score = 0;
-   
     lives = 3;
-   
     answerLocked = false;
 
     hintsUsed = [];
