@@ -1,0 +1,289 @@
+
+/* =====================================
+   MIDNIGHT MIND
+   Main Website Styles
+===================================== */
+
+:root {
+    --background: #080b14;
+    --surface: #111827;
+    --surface-light: #192338;
+    --accent: #9b8cff;
+    --cyan: #65d9e8;
+    --text: #f3f4ff;
+    --muted: #929db3;
+    --border: #26334a;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+}
+
+/* HEADER */
+
+.site-header {
+    min-height: 85px;
+    padding: 0 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: rgba(8, 11, 20, 0.95);
+}
+
+.logo {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.logo span {
+    color: var(--accent);
+}
+
+.main-nav {
+    display: flex;
+    gap: 35px;
+}
+
+.main-nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    transition: color 0.3s;
+}
+
+.main-nav a:hover {
+    color: var(--cyan);
+}
+
+.menu-button {
+    display: none;
+    background: none;
+    color: var(--text);
+    border: none;
+    font-size: 25px;
+}
+
+/* HERO SECTION */
+
+.hero {
+    min-height: 650px;
+    padding: 130px 8% 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    background:
+        radial-gradient(
+            ellipse at 80% 40%,
+            rgba(108, 91, 210, 0.17),
+            transparent 50%
+        ),
+        radial-gradient(
+            ellipse at 20% 90%,
+            rgba(40, 170, 190, 0.08),
+            transparent 45%
+        );
+}
+
+.eyebrow {
+    color: var(--cyan);
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    margin-bottom: 22px;
+}
+
+.hero h1 {
+    font-size: clamp(38px, 7vw, 76px);
+    line-height: 1.08;
+    letter-spacing: -2px;
+    font-weight: 900;
+}
+
+.hero h1 span,
+.section-heading h2 span,
+.about-section h2 span {
+    color: var(--accent);
+}
+
+.hero-description {
+    max-width: 540px;
+    margin-top: 25px;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.9;
+}
+
+.start-button {
+    margin-top: 35px;
+    padding: 16px 30px;
+    background: linear-gradient(
+        110deg,
+        var(--accent),
+        var(--cyan)
+    );
+    color: #080b14;
+    border: none;
+    border-radius: 5px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.start-button:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 30px rgba(155, 140, 255, 0.25);
+}
+
+.hero-note {
+    margin-top: 22px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+}
+
+/* GAME SECTION */
+
+.game-section {
+    padding: 90px 8%;
+    background: #0c1220;
+}
+
+.section-heading {
+    margin-bottom: 40px;
+}
+
+.section-heading h2,
+.about-section h2 {
+    font-size: clamp(25px, 4vw, 38px);
+    line-height: 1.2;
+}
+
+.game-placeholder {
+    min-height: 300px;
+    padding: 45px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: border-color 0.3s;
+}
+
+.game-placeholder:hover {
+    border-color: var(--accent);
+}
+
+.mystery-icon {
+    font-size: 45px;
+    color: var(--accent);
+    margin-bottom: 15px;
+}
+
+.game-placeholder h3 {
+    font-size: 22px;
+    letter-spacing: 2px;
+}
+
+.game-placeholder p {
+    color: var(--muted);
+    margin-top: 10px;
+}
+
+.game-placeholder .coming-soon {
+    color: var(--cyan);
+    font-size: 10px;
+    letter-spacing: 3px;
+    margin-top: 25px;
+}
+
+/* ABOUT SECTION */
+
+.about-section {
+    padding: 100px 8%;
+    text-align: center;
+}
+
+.about-section p:last-child {
+    max-width: 600px;
+    margin: 22px auto 0;
+    color: var(--muted);
+    line-height: 1.9;
+}
+
+/* FOOTER */
+
+.site-footer {
+    padding: 28px 15px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 768px) {
+
+    .site-header {
+        padding: 0 5%;
+    }
+
+    .main-nav {
+        display: none;
+    }
+
+    .menu-button {
+        display: block;
+    }
+
+    .hero {
+        min-height: 550px;
+        padding: 90px 6%;
+    }
+
+    .game-section {
+        padding: 70px 6%;
+    }
+
+    .about-section {
+        padding: 75px 6%;
+    }
+}
+
+@media (max-width: 400px) {
+
+    .logo {
+        font-size: 16px;
+    }
+
+    .hero h1 {
+        font-size: 37px;
+    }
+
+    .hero-description {
+        font-size: 14px;
+    }
+}
