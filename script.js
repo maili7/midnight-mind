@@ -140,6 +140,11 @@ function loadProgress() {
                 ? Math.max(0, Math.min(3, progress.lives))
                 : 3;
 
+            if (lives <= 0) {
+                localStorage.removeItem("midnightMindProgress");
+                return false;
+            }
+
             hintsUsed = progress.hintsUsed.filter(
                 level =>
                     Number.isInteger(level) &&
@@ -390,44 +395,6 @@ function nextLevel() {
 
     displayPuzzle();
 
-}
-// END GAME WHEN ALL LIVES ARE LOST
-
-function endGame() {
-    gameFinished = true;
-    gameStarted = false;
-
-    localStorage.removeItem("midnightMindProgress");
-
-    gameArea.innerHTML = `
-        <div class="completion-screen">
-
-            <div class="completion-icon">💔</div>
-
-            <h3>YOUR JOURNEY ENDS HERE.</h3>
-
-            <p>
-                You ran out of lives.
-                Every mystery deserves another attempt.
-            </p>
-
-            <div class="final-score">
-                FINAL SCORE: ${score}
-            </div>
-
-            <button
-                type="button"
-                class="submit-answer"
-                id="playAgain"
-            >
-                TRY AGAIN →
-            </button>
-
-        </div>
-    `;
-
-    document.getElementById("playAgain")
-        .addEventListener("click", resetGame);
 }
 
 // FINISH THE GAME
