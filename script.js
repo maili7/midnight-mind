@@ -6,7 +6,7 @@
 
 // GAME DATA
 
-const puzzles = [
+let puzzles = [
     {
         type: "Riddle",
         icon: "🌙",
@@ -80,6 +80,206 @@ const puzzles = [
     }
 ];
 
+const easyPuzzles = puzzles;
+const mediumPuzzles = [
+    {
+        type: "Riddle",
+        icon: "🔊",
+        question: "I speak without a mouth and hear without ears. What am I?",
+        description: "I often repeat what you say.",
+        answers: ["echo", "an echo"],
+        hint: "You might hear me in a large empty space."
+    },
+    {
+        type: "Number Pattern",
+        icon: "🔢",
+        question: "What number comes next?",
+        description: "1, 1, 2, 3, 5, 8, ___",
+        answers: ["13", "thirteen"],
+        hint: "Add the previous two numbers."
+    },
+    {
+        type: "Word Puzzle",
+        icon: "🔤",
+        question: "Unscramble this word: N E L I S T",
+        description: "It means paying attention to sounds.",
+        answers: ["listen"],
+        hint: "You do this with your ears."
+    },
+    {
+        type: "Secret Code",
+        icon: "🔐",
+        question: "Decode this message: 8 - 5 - 12 - 12 - 15",
+        description: "A = 1, B = 2, C = 3. What word is hidden?",
+        answers: ["hello"],
+        hint: "Convert each number into its alphabet letter."
+    },
+    {
+        type: "Logic",
+        icon: "🧠",
+        question: "Two fathers and two sons go fishing. Each catches one fish, but only three fish are caught. How?",
+        description: "Think about how the people are related.",
+        answers: ["grandfather father and son", "grandfather, father and son", "three people"],
+        hint: "One person is both a father and a son."
+    },
+    {
+        type: "Math Mystery",
+        icon: "➗",
+        question: "What is 15% of 200?",
+        description: "Calculate carefully.",
+        answers: ["30", "thirty"],
+        hint: "Find 10% first, then add 5%."
+    },
+    {
+        type: "Number Pattern",
+        icon: "🔷",
+        question: "What number comes next?",
+        description: "1, 4, 9, 16, 25, ___",
+        answers: ["36", "thirty six", "thirty-six"],
+        hint: "These numbers are squares of whole numbers."
+    },
+    {
+        type: "Final Riddle",
+        icon: "🏆",
+        question: "What gets wetter the more it dries?",
+        description: "Think of something used after a shower.",
+        answers: ["towel", "a towel"],
+        hint: "You use it to dry yourself."
+    }
+];
+const hardPuzzles = [
+    {
+        type: "Logic",
+        icon: "🧠",
+        question: "A clock takes 5 seconds to strike 6. How long does it take to strike 12?",
+        description: "Count the gaps between the strikes, not the strikes themselves.",
+        answers: ["11 seconds", "11"],
+        hint: "Six strikes have five gaps. Twelve strikes have eleven gaps."
+    },
+    {
+        type: "Number Pattern",
+        icon: "🔢",
+        question: "What number comes next?",
+        description: "2, 3, 5, 9, 17, 33, ___",
+        answers: ["65"],
+        hint: "Each number is multiplied by 2, then 1 is subtracted."
+    },
+    {
+        type: "Riddle",
+        icon: "🌙",
+        question: "I can travel around the world while staying in one corner. What am I?",
+        description: "Think of something found on an envelope.",
+        answers: ["stamp", "a stamp"],
+        hint: "It helps a letter reach another country."
+    },
+    {
+        type: "Math Mystery",
+        icon: "➗",
+        question: "A number multiplied by 3, then increased by 7, equals 31. What is the number?",
+        description: "Work backwards.",
+        answers: ["8", "eight"],
+        hint: "Subtract 7 from 31, then divide by 3."
+    },
+    {
+        type: "Word Puzzle",
+        icon: "🔤",
+        question: "What five-letter word becomes shorter when you add two letters to it?",
+        description: "The answer is a word itself.",
+        answers: ["short"],
+        hint: "Adding E and R changes it into a word meaning less long."
+    },
+    {
+        type: "Logic",
+        icon: "🔐",
+        question: "You have 3 switches outside a closed room. Only one controls a bulb inside. You may enter the room only once. How can you identify the correct switch?",
+        description: "Think beyond simply looking at the bulb.",
+        answers: ["use heat", "heat", "turn one on and off then another on"],
+        hint: "A bulb can give you information even after it is switched off."
+    },
+    {
+        type: "Number Pattern",
+        icon: "🔷",
+        question: "What number is missing?",
+        description: "3, 6, 18, 72, ___",
+        answers: ["360"],
+        hint: "The multipliers increase by one each time."
+    },
+    {
+        type: "Final Riddle",
+        icon: "🏆",
+        question: "The person who makes it sells it. The person who buys it never uses it. The person who uses it never knows. What is it?",
+        description: "Think about something associated with a funeral.",
+        answers: ["coffin", "a coffin"],
+        hint: "It is made for someone who has died."
+    }
+];
+const expertPuzzles = [
+    {
+        type: "Logic",
+        icon: "🧠",
+        question: "You have 9 identical-looking balls. One is heavier. Using a balance scale only twice, how do you find it?",
+        description: "Think about dividing the balls into groups.",
+        answers: ["weigh three against three then weigh one against one", "divide into three groups of three"],
+        hint: "Divide the balls into three equal groups."
+    },
+    {
+        type: "Number Pattern",
+        icon: "🔢",
+        question: "What number comes next?",
+        description: "1, 2, 6, 24, 120, ___",
+        answers: ["720"],
+        hint: "Each number is multiplied by the next whole number."
+    },
+    {
+        type: "Riddle",
+        icon: "🌙",
+        question: "I am always in front of you, but you can never see me. What am I?",
+        description: "Think about time.",
+        answers: ["the future", "future"],
+        hint: "It has not happened yet."
+    },
+    {
+        type: "Math Mystery",
+        icon: "➗",
+        question: "A bat and a ball cost 110 shillings together. The bat costs 100 shillings more than the ball. How much does the ball cost?",
+        description: "Be careful. The obvious answer may be wrong.",
+        answers: ["5 shillings", "5", "five"],
+        hint: "If the ball costs 5, the bat costs 105."
+    },
+    {
+        type: "Word Puzzle",
+        icon: "🔤",
+        question: "What English word has three consecutive double letters?",
+        description: "Think of a word describing someone who works with books.",
+        answers: ["bookkeeper", "bookkeeper"],
+        hint: "A person who records financial transactions."
+    },
+    {
+        type: "Logic",
+        icon: "🔐",
+        question: "Three boxes are labelled APPLES, ORANGES and MIXED. All three labels are wrong. You may pick one fruit from one box. How can you label all boxes correctly?",
+        description: "Choose carefully which box to sample.",
+        answers: ["pick from mixed", "take from mixed", "choose the mixed box"],
+        hint: "Start with the box labelled MIXED."
+    },
+    {
+        type: "Number Pattern",
+        icon: "🔷",
+        question: "What number comes next?",
+        description: "2, 12, 36, 80, 150, ___",
+        answers: ["252"],
+        hint: "Each term is n² multiplied by (n + 1), starting with n = 1."
+    },
+    {
+        type: "Final Riddle",
+        icon: "🏆",
+        question: "A prisoner is told: If you tell a lie, you will be hanged. If you tell the truth, you will be shot. What can he say to make the sentence impossible to carry out?",
+        description: "Think of a statement that creates a contradiction.",
+        answers: ["you will hang me", "you will hang me"],
+        hint: "His statement should make either punishment contradict the rule."
+    }
+];
+
 
 // GAME STATE
 
@@ -106,6 +306,7 @@ function saveProgress() {
         currentLevel: currentLevel,
         score: score,
         lives: lives,
+        selectedDifficulty: selectedDifficulty,
         hintsUsed: hintsUsed
     };
 
@@ -137,10 +338,36 @@ function loadProgress() {
         ) {
             currentLevel = progress.currentLevel;
             score = progress.score;
+
             lives = Number.isInteger(progress.lives)
                 ? Math.max(0, Math.min(3, progress.lives))
                 : 3;
 
+            selectedDifficulty = [
+                "easy",
+                "medium",
+                "hard",
+                "expert"
+            ].includes(progress.selectedDifficulty)
+                ? progress.selectedDifficulty
+                : "easy";
+            switch (selectedDifficulty) {
+                case "easy":
+                    puzzles = easyPuzzles;
+                    break;
+
+                case "medium":
+                    puzzles = mediumPuzzles;
+                    break;
+
+                case "hard":
+                    puzzles = hardPuzzles;
+                    break;
+
+                case "expert":
+                    puzzles = expertPuzzles;
+                    break;
+            }
             if (lives <= 0) {
                 localStorage.removeItem("midnightMindProgress");
                 return false;
@@ -218,6 +445,29 @@ function showDifficultySelection() {
     gameArea.querySelectorAll(".difficulty-option").forEach(button => {
         button.addEventListener("click", () => {
             selectedDifficulty = button.dataset.difficulty;
+
+            switch (selectedDifficulty) {
+                case "easy":
+                    puzzles = easyPuzzles;
+                    break;
+
+                case "medium":
+                    puzzles = mediumPuzzles;
+                    break;
+
+                case "hard":
+                    puzzles = hardPuzzles;
+                    break;
+
+                case "expert":
+                    puzzles = expertPuzzles;
+                    break;
+
+                default:
+                    puzzles = easyPuzzles;
+                    selectedDifficulty = "easy";
+            }
+
             currentLevel = 0;
             score = 0;
             lives = 3;
@@ -244,9 +494,8 @@ function displayPuzzle() {
             <div class="puzzle-header">
 
                 <span class="puzzle-category">
-                    ${puzzle.type}
+                    ${puzzle.type} · ${selectedDifficulty.toUpperCase()}
                 </span>
-
                 <span class="level-counter">
                     LEVEL ${currentLevel + 1} / ${puzzles.length}
                 </span>
@@ -709,8 +958,17 @@ if (hasSavedProgress) {
     `;
 
     document.getElementById("resumeGame")
-        .addEventListener("click", startGame);
+        .addEventListener("click", () => {
+            gameStarted = true;
+            gameFinished = false;
 
+            displayPuzzle();
+
+            gameArea.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+        });
     document.getElementById("newGame")
         .addEventListener("click", resetGame);
 }
