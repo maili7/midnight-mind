@@ -85,9 +85,11 @@ const puzzles = [
 
 let currentLevel = 0;
 let score = 0;
+let lives = 3;
 let hintsUsed = [];
 let gameStarted = false;
 let gameFinished = false;
+let answerLocked = false;
 
 
 // HTML ELEMENTS
@@ -99,10 +101,10 @@ const gameArea = document.getElementById("gameArea");
 // SAVE GAME PROGRESS
 
 function saveProgress() {
-
     const progress = {
         currentLevel: currentLevel,
         score: score,
+        lives: lives,
         hintsUsed: hintsUsed
     };
 
@@ -112,8 +114,6 @@ function saveProgress() {
     );
 }
 
-
-// LOAD SAVED PROGRESS
 
 // LOAD SAVED PROGRESS
 
@@ -136,6 +136,9 @@ function loadProgress() {
         ) {
             currentLevel = progress.currentLevel;
             score = progress.score;
+            lives = Number.isInteger(progress.lives)
+                ? Math.max(0, Math.min(3, progress.lives))
+                : 3;
 
             hintsUsed = progress.hintsUsed.filter(
                 level =>
@@ -175,7 +178,7 @@ function startGame() {
 // DISPLAY A PUZZLE
 
 function displayPuzzle() {
-
+    answerLocked = false;
     const puzzle = puzzles[currentLevel];
 
     gameArea.innerHTML = `
@@ -239,9 +242,11 @@ function displayPuzzle() {
 
             <div class="game-information">
 
-                <span> SCORE: ${score}</span>
+                <span>SCORE: ${score}</span>
 
-                <span> ${puzzles.length - currentLevel} CHALLENGES LEFT</span>
+                <span>LIVES: ${"♥".repeat(lives)}${"♡".repeat(3 - lives)}</span>
+
+                <span>${puzzles.length - currentLevel} CHALLENGES LEFT</span>
 
             </div>
 
@@ -257,14 +262,12 @@ function displayPuzzle() {
 
 }
 
-
 // CHECK THE PLAYER'S ANSWER
 
 function checkAnswer(event) {
-
     event.preventDefault();
 
-    if (!gameStarted || gameFinished) {
+    if (!gameStarted || gameFinished || answerLocked) {
         return;
     }
 
@@ -279,13 +282,13 @@ function checkAnswer(event) {
     const puzzle = puzzles[currentLevel];
 
     const isCorrect = puzzle.answers.some(
-        answer =>
-            answer.toLowerCase() === playerAnswer
+        answer => answer.toLowerCase() === playerAnswer
     );
 
     const feedback = document.getElementById("feedback");
 
     if (isCorrect) {
+        answerLocked = true;
 
         const points = hintsUsed.includes(currentLevel)
             ? 50
@@ -298,26 +301,44 @@ function checkAnswer(event) {
 
         feedback.className = "game-feedback correct";
 
+        input.disabled = true;
+
+        document.querySelector(".submit-answer").disabled = true;
+
         saveProgress();
 
         setTimeout(() => {
-
             nextLevel();
-
         }, 1200);
 
     } else {
+        lives--;
 
-        feedback.textContent =
-            "NOT QUITE! Try again.";
+        feedback.textContent = lives > 0
+            ? `INCORRECT! You lost a life. ${lives} remaining.`
+            : "GAME OVER! You have no lives left.";
 
         feedback.className = "game-feedback incorrect";
 
+        saveProgress();
+
+        if (lives <= 0) {
+            setTimeout(() => {
+                endGame();
+            }, 1200);
+        } else {
+            const livesDisplay = document.querySelector(
+                ".game-information span:nth-child(2)"
+            );
+
+            livesDisplay.textContent =
+                `LIVES: ${"♥".repeat(lives)}${"♡".repeat(3 - lives)}`;
+
+            input.value = "";
+            input.focus();
+        }
     }
-
 }
-
-
 // REVEAL A HINT
 
 function revealHint() {
@@ -369,7 +390,44 @@ function nextLevel() {
     displayPuzzle();
 
 }
+// END GAME WHEN ALL LIVES ARE LOST
 
+function endGame() {
+    gameFinished = true;
+    gameStarted = false;
+
+    localStorage.removeItem("midnightMindProgress");
+
+    gameArea.innerHTML = `
+        <div class="completion-screen">
+
+            <div class="completion-icon">💔</div>
+
+            <h3>YOUR JOURNEY ENDS HERE.</h3>
+
+            <p>
+                You ran out of lives.
+                Every mystery deserves another attempt.
+            </p>
+
+            <div class="final-score">
+                FINAL SCORE: ${score}
+            </div>
+
+            <button
+                type="button"
+                class="submit-answer"
+                id="playAgain"
+            >
+                TRY AGAIN →
+            </button>
+
+        </div>
+    `;
+
+    document.getElementById("playAgain")
+        .addEventListener("click", resetGame);
+}
 
 // FINISH THE GAME
 
@@ -425,6 +483,10 @@ function resetGame() {
     currentLevel = 0;
 
     score = 0;
+   
+    lives = 3;
+   
+    answerLocked = false;
 
     hintsUsed = [];
 
@@ -434,7 +496,7 @@ function resetGame() {
 
     localStorage.removeItem("midnightMindProgress");
 
-    startGame();
+       startGame();
 }
 
 
