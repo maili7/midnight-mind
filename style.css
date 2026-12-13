@@ -734,3 +734,16 @@ body {
         gap: 10px;
     }
 }
+/* LIFE SYSTEM */
+
+.game-information span:nth-child(2) {
+    color: #ff7f91;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.submit-answer:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
