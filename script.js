@@ -1,0 +1,449 @@
+
+/* =====================================
+   MIDNIGHT MIND
+   Main Game Engine
+===================================== */
+
+// GAME DATA
+
+const puzzles = [
+    {
+        type: "Riddle",
+        icon: "🌙",
+        question: "I have keys but open no locks. I have space but no room. What am I?",
+        description: "Think about something you use almost every day.",
+        answers: ["keyboard", "a keyboard"],
+        hint: "You use it to type on a computer."
+    },
+
+    {
+        type: "Number Pattern",
+        icon: "🔢",
+        question: "What number comes next?",
+        description: "2, 6, 12, 20, 30, ___",
+        answers: ["42", "forty two", "forty-two"],
+        hint: "Look at the difference between each number."
+    },
+
+    {
+        type: "Word Puzzle",
+        icon: "🔤",
+        question: "Unscramble this word: R A E T H",
+        description: "It is something inside your chest.",
+        answers: ["heart"],
+        hint: "It beats inside your body."
+    },
+
+    {
+        type: "Secret Code",
+        icon: "🔐",
+        question: "Decode this message: 3 - 1 - 20",
+        description: "A = 1, B = 2, C = 3. What word is hidden?",
+        answers: ["cat"],
+        hint: "Convert each number into its alphabet letter."
+    },
+
+    {
+        type: "Logic",
+        icon: "🧠",
+        question: "A farmer has 17 sheep. All but 9 run away. How many remain?",
+        description: "Read the question carefully.",
+        answers: ["9", "nine"],
+        hint: "All except 9 means 9 stay."
+    },
+
+    {
+        type: "Math Mystery",
+        icon: "➗",
+        question: "I am an odd number. Remove one letter and I become even. What am I?",
+        description: "Spell the number in English.",
+        answers: ["seven"],
+        hint: "Remove the first letter of the word."
+    },
+
+    {
+        type: "Pattern",
+        icon: "🔷",
+        question: "Which symbol comes next?",
+        description: "▲  ●  ▲  ●  ▲  ___",
+        answers: ["circle", "a circle", "dot"],
+        hint: "The two shapes alternate."
+    },
+
+    {
+        type: "Final Riddle",
+        icon: "🏆",
+        question: "The more you take, the more you leave behind. What are they?",
+        description: "Your final challenge. Think carefully.",
+        answers: ["footsteps", "steps"],
+        hint: "You leave them behind when you walk."
+    }
+];
+
+
+// GAME STATE
+
+let currentLevel = 0;
+let score = 0;
+let hintsUsed = [];
+let gameStarted = false;
+let gameFinished = false;
+
+
+// HTML ELEMENTS
+
+const startButton = document.getElementById("startGame");
+const gameArea = document.getElementById("gameArea");
+
+
+// SAVE GAME PROGRESS
+
+function saveProgress() {
+
+    const progress = {
+        currentLevel: currentLevel,
+        score: score,
+        hintsUsed: hintsUsed
+    };
+
+    localStorage.setItem(
+        "midnightMindProgress",
+        JSON.stringify(progress)
+    );
+}
+
+
+// LOAD SAVED PROGRESS
+
+function loadProgress() {
+
+    const saved = localStorage.getItem(
+        "midnightMindProgress"
+    );
+
+    if (!saved) {
+        return;
+    }
+
+    try {
+
+        const progress = JSON.parse(saved);
+
+        if (
+            Number.isInteger(progress.currentLevel) &&
+            progress.currentLevel >= 0 &&
+            progress.currentLevel < puzzles.length &&
+            Number.isFinite(progress.score) &&
+            Array.isArray(progress.hintsUsed)
+        ) {
+
+            currentLevel = progress.currentLevel;
+            score = progress.score;
+
+            hintsUsed = progress.hintsUsed.filter(
+                level =>
+                    Number.isInteger(level) &&
+                    level >= 0 &&
+                    level < puzzles.length
+            );
+        }
+
+    } catch (error) {
+
+        console.error("Could not load saved progress:", error);
+
+    }
+}
+
+
+// START THE GAME
+
+function startGame() {
+
+    if (gameFinished) {
+        resetGame();
+    }
+
+    gameStarted = true;
+
+    displayPuzzle();
+
+    gameArea.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}
+
+
+// DISPLAY A PUZZLE
+
+function displayPuzzle() {
+
+    const puzzle = puzzles[currentLevel];
+
+    gameArea.innerHTML = `
+
+        <div class="puzzle-interface">
+
+            <div class="puzzle-header">
+
+                <span class="puzzle-category">
+                    ${puzzle.type}
+                </span>
+
+                <span class="level-counter">
+                    LEVEL ${currentLevel + 1} / ${puzzles.length}
+                </span>
+
+            </div>
+
+            <div class="puzzle-progress">
+                <div style="width: ${(currentLevel / puzzles.length) * 100}%"></div>
+            </div>
+
+            <div class="puzzle-symbol">
+                ${puzzle.icon}
+            </div>
+
+            <h3>${puzzle.question}</h3>
+
+            <p class="puzzle-description">
+                ${puzzle.description}
+            </p>
+
+            <form id="answerForm">
+
+                <input
+                    type="text"
+                    id="answerInput"
+                    placeholder="Enter your answer..."
+                    autocomplete="off"
+                    required
+                >
+
+                <button type="submit" class="submit-answer">
+                    CHECK ANSWER →
+                </button>
+
+            </form>
+
+            <p id="feedback" class="game-feedback" aria-live="polite"></p>
+
+            <button
+                type="button"
+                id="hintButton"
+                class="hint-button"
+                ${hintsUsed.includes(currentLevel) ? "disabled" : ""}
+            >
+                ${hintsUsed.includes(currentLevel)
+                    ? "HINT ALREADY USED"
+                    : "✧ REVEAL A HINT"}
+            </button>
+
+            <div class="game-information">
+
+                <span> SCORE: ${score}</span>
+
+                <span> ${puzzles.length - currentLevel} CHALLENGES LEFT</span>
+
+            </div>
+
+        </div>
+
+    `;
+
+    document.getElementById("answerForm")
+        .addEventListener("submit", checkAnswer);
+
+    document.getElementById("hintButton")
+        .addEventListener("click", revealHint);
+
+}
+
+
+// CHECK THE PLAYER'S ANSWER
+
+function checkAnswer(event) {
+
+    event.preventDefault();
+
+    if (!gameStarted || gameFinished) {
+        return;
+    }
+
+    const input = document.getElementById("answerInput");
+
+    const playerAnswer = input.value
+        .toLowerCase()
+        .trim()
+        .replace(/[.,!?]/g, "")
+        .replace(/\s+/g, " ");
+
+    const puzzle = puzzles[currentLevel];
+
+    const isCorrect = puzzle.answers.some(
+        answer =>
+            answer.toLowerCase() === playerAnswer
+    );
+
+    const feedback = document.getElementById("feedback");
+
+    if (isCorrect) {
+
+        const points = hintsUsed.includes(currentLevel)
+            ? 50
+            : 100;
+
+        score += points;
+
+        feedback.textContent =
+            `CORRECT! You earned ${points} points!`;
+
+        feedback.className = "game-feedback correct";
+
+        saveProgress();
+
+        setTimeout(() => {
+
+            nextLevel();
+
+        }, 1200);
+
+    } else {
+
+        feedback.textContent =
+            "NOT QUITE! Try again.";
+
+        feedback.className = "game-feedback incorrect";
+
+    }
+
+}
+
+
+// REVEAL A HINT
+
+function revealHint() {
+
+    if (!gameStarted || gameFinished) {
+        return;
+    }
+
+    const puzzle = puzzles[currentLevel];
+
+    if (hintsUsed.includes(currentLevel)) {
+        return;
+    }
+
+    hintsUsed.push(currentLevel);
+
+    const feedback = document.getElementById("feedback");
+
+    feedback.textContent = "HINT: " + puzzle.hint;
+
+    feedback.className = "game-feedback";
+
+    const hintButton = document.getElementById("hintButton");
+
+    hintButton.textContent = "HINT ALREADY USED";
+
+    hintButton.disabled = true;
+
+    saveProgress();
+
+}
+
+
+// MOVE TO THE NEXT LEVEL
+
+function nextLevel() {
+
+    currentLevel++;
+
+    if (currentLevel >= puzzles.length) {
+
+        finishGame();
+
+        return;
+    }
+
+    saveProgress();
+
+    displayPuzzle();
+
+}
+
+
+// FINISH THE GAME
+
+function finishGame() {
+
+    gameFinished = true;
+
+    gameStarted = false;
+
+    localStorage.removeItem("midnightMindProgress");
+
+    gameArea.innerHTML = `
+
+        <div class="completion-screen">
+
+            <div class="completion-icon">🏆</div>
+
+            <h3>YOU CONQUERED THE UNKNOWN!</h3>
+
+            <p>
+                Congratulations! You solved all
+                ${puzzles.length} challenges.
+            </p>
+
+            <div class="final-score">
+                FINAL SCORE: ${score}
+            </div>
+
+            <button
+                type="button"
+                class="submit-answer"
+                id="playAgain"
+            >
+                PLAY AGAIN →
+            </button>
+
+        </div>
+
+    `;
+
+    document.getElementById("playAgain")
+        .addEventListener("click", resetGame);
+
+}
+
+
+// RESTART THE GAME
+
+function resetGame() {
+
+    currentLevel = 0;
+
+    score = 0;
+
+    hintsUsed = [];
+
+    gameStarted = false;
+
+    gameFinished = false;
+
+    localStorage.removeItem("midnightMindProgress");
+
+    startGame();
+}
+
+
+// CONNECT THE START BUTTON
+
+startButton.addEventListener("click", startGame);
+
+
+// INITIALIZE THE GAME
+
+loadProgress();
