@@ -382,6 +382,8 @@ function finishGame() {
 
     gameStarted = false;
 
+    recordCompletedRun();
+
     localStorage.removeItem("midnightMindProgress");
 
     gameArea.innerHTML = `
@@ -444,6 +446,88 @@ function resetGame() {
 startButton.addEventListener("click", startGame);
 
 
-// INITIALIZE THE GAME
+// LEADERBOARD DATA
+const leaderboardContent = document.getElementById("leaderboardContent");
+const globalTab = document.getElementById("globalTab");
+const personalTab = document.getElementById("personalTab");
 
+function getPlayerName() {
+    return localStorage.getItem("midnightMindPlayerName") || "Player";
+}
+
+function recordCompletedRun() {
+    const records = JSON.parse(localStorage.getItem("midnightMindPersonalScores") || "[]");
+    records.push({
+        name: getPlayerName(),
+        score: score,
+        date: new Date().toISOString()
+    });
+    records.sort((a, b) => b.score - a.score);
+    localStorage.setItem("midnightMindPersonalScores", JSON.stringify(records.slice(0, 10)));
+    renderLeaderboard("personal");
+}
+
+function renderLeaderboard(view = "global") {
+    if (!leaderboardContent) return;
+
+    globalTab.classList.toggle("active", view === "global");
+    personalTab.classList.toggle("active", view === "personal");
+    globalTab.setAttribute("aria-selected", String(view === "global"));
+    personalTab.setAttribute("aria-selected", String(view === "personal"));
+
+    if (view === "global") {
+        leaderboardContent.innerHTML = `
+            <p class="leaderboard-note">
+                The global leaderboard is ready for its online connection.
+                A shared database and player identity system are needed before
+                scores from different devices and players can appear here.
+            </p>
+        `;
+        return;
+    }
+
+    const records = JSON.parse(localStorage.getItem("midnightMindPersonalScores") || "[]");
+    const rows = records.length
+        ? records.map((entry, index) => `
+            <li>
+                <span><span class="leaderboard-rank">#${index + 1}</span>${escapeLeaderboardText(entry.name)}</span>
+                <span class="leaderboard-score">${entry.score} PTS</span>
+            </li>
+        `).join("")
+        : '<li class="leaderboard-note">Complete the game to save your first score here.</li>';
+
+    leaderboardContent.innerHTML = `
+        <form class="player-name-form" id="playerNameForm">
+            <input id="playerNameInput" maxlength="20" placeholder="Your player name" value="${escapeLeaderboardText(getPlayerName() === "Player" ? "" : getPlayerName())}">
+            <button type="submit">SAVE NAME</button>
+        </form>
+        <ol class="leaderboard-list">${rows}</ol>
+    `;
+
+    document.getElementById("playerNameForm").addEventListener("submit", event => {
+        event.preventDefault();
+        const name = document.getElementById("playerNameInput").value.trim();
+        if (!name) return;
+        localStorage.setItem("midnightMindPlayerName", name);
+        renderLeaderboard("personal");
+    });
+}
+
+function escapeLeaderboardText(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+if (globalTab && personalTab) {
+    globalTab.addEventListener("click", () => renderLeaderboard("global"));
+    personalTab.addEventListener("click", () => renderLeaderboard("personal"));
+    renderLeaderboard("global");
+}
+
+// INITIALIZE THE GAME
 loadProgress();
