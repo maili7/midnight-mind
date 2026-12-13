@@ -251,8 +251,37 @@ body {
         padding: 0 5%;
     }
 
+    .site-header {
+        position: relative;
+    }
+
     .main-nav {
         display: none;
+        position: absolute;
+        top: 85px;
+        right: 5%;
+        left: 5%;
+        z-index: 100;
+        flex-direction: column;
+        gap: 0;
+        padding: 12px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+    }
+
+    .main-nav.is-open {
+        display: flex;
+    }
+
+    .main-nav a {
+        padding: 14px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .main-nav a:last-child {
+        border-bottom: none;
     }
 
     .menu-button {
