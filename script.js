@@ -86,6 +86,7 @@ const puzzles = [
 let currentLevel = 0;
 let score = 0;
 let lives = 3;
+let selectedDifficulty = "easy";
 let hintsUsed = [];
 let gameStarted = false;
 let gameFinished = false;
@@ -164,22 +165,71 @@ function loadProgress() {
 // START THE GAME
 
 function startGame() {
-
     if (gameFinished) {
         resetGame();
+        return;
     }
 
-    gameStarted = true;
-
-    displayPuzzle();
-
-    gameArea.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-    });
+    showDifficultySelection();
 }
 
 
+// SHOW DIFFICULTY SELECTION
+
+function showDifficultySelection() {
+    gameStarted = false;
+
+    gameArea.innerHTML = `
+        <div class="difficulty-screen">
+
+            <div class="mystery-icon">🌙</div>
+
+            <h3>CHOOSE YOUR DIFFICULTY</h3>
+
+            <p>How far are you willing to challenge your mind?</p>
+
+            <div class="difficulty-options">
+
+                <button type="button" class="difficulty-option" data-difficulty="easy">
+                    <strong>EASY</strong>
+                    <span>Find your rhythm.</span>
+                </button>
+
+                <button type="button" class="difficulty-option" data-difficulty="medium">
+                    <strong>MEDIUM</strong>
+                    <span>Think a little deeper.</span>
+                </button>
+
+                <button type="button" class="difficulty-option" data-difficulty="hard">
+                    <strong>HARD</strong>
+                    <span>Push your limits.</span>
+                </button>
+
+                <button type="button" class="difficulty-option" data-difficulty="expert">
+                    <strong>EXPERT</strong>
+                    <span>Only the sharpest minds.</span>
+                </button>
+
+            </div>
+
+        </div>
+    `;
+
+    gameArea.querySelectorAll(".difficulty-option").forEach(button => {
+        button.addEventListener("click", () => {
+            selectedDifficulty = button.dataset.difficulty;
+            currentLevel = 0;
+            score = 0;
+            lives = 3;
+            hintsUsed = [];
+
+            gameStarted = true;
+
+            displayPuzzle();
+            saveProgress();
+        });
+    });
+}
 // DISPLAY A PUZZLE
 
 function displayPuzzle() {
