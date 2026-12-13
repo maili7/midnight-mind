@@ -444,7 +444,36 @@ function resetGame() {
 // CONNECT THE START BUTTON
 
 startButton.addEventListener("click", startGame);
+// MOBILE NAVIGATION
 
+const menuButton = document.getElementById("menuButton");
+const mainNavigation = document.getElementById("mainNavigation");
+
+if (menuButton && mainNavigation) {
+    menuButton.addEventListener("click", () => {
+        const isOpen = mainNavigation.classList.toggle("is-open");
+
+        menuButton.setAttribute("aria-expanded", String(isOpen));
+
+        menuButton.setAttribute(
+            "aria-label",
+            isOpen ? "Close menu" : "Open menu"
+        );
+
+        menuButton.textContent = isOpen ? "✕" : "☰";
+    });
+
+    mainNavigation.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", () => {
+            mainNavigation.classList.remove("is-open");
+
+            menuButton.setAttribute("aria-expanded", "false");
+            menuButton.setAttribute("aria-label", "Open menu");
+
+            menuButton.textContent = "☰";
+        });
+    });
+}
 
 // LEADERBOARD DATA
 const leaderboardContent = document.getElementById("leaderboardContent");
