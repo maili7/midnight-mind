@@ -293,25 +293,21 @@ let gameFinished = false;
 let answerLocked = false;
 
 
-// HTML ELEMENTS
-
-const startButton = document.getElementById("startGame");
-const gameArea = document.getElementById("gameArea");
-
-
-// SAVE GAME PROGRESS
+const SAVE_KEY = "midnightMindProgress";
 
 function saveProgress() {
     const progress = {
-        currentLevel: currentLevel,
-        score: score,
-        lives: lives,
-        selectedDifficulty: selectedDifficulty,
-        hintsUsed: hintsUsed
+        currentLevel,
+        score,
+        lives,
+        selectedDifficulty,
+        hintsUsed,
+        gameStarted,
+        gameFinished
     };
 
     localStorage.setItem(
-        "midnightMindProgress",
+        SAVE_KEY,
         JSON.stringify(progress)
     );
 }
@@ -373,6 +369,7 @@ function loadProgress() {
                 return false;
             }
 
+
             hintsUsed = progress.hintsUsed.filter(
                 level =>
                     Number.isInteger(level) &&
@@ -380,7 +377,11 @@ function loadProgress() {
                     level < puzzles.length
             );
 
+            gameStarted = progress.gameStarted === true;
+            gameFinished = progress.gameFinished === true;
+
             return true;
+
         }
     } catch (error) {
         console.error("Could not load saved progress:", error);
@@ -780,10 +781,10 @@ function endGame() {
         .addEventListener("click", resetGame);
 }
 
-// RESTART THE GAME
+
+ // RESTART THE GAME
 
 function resetGame() {
-
     currentLevel = 0;
     score = 0;
     lives = 3;
@@ -792,14 +793,12 @@ function resetGame() {
     hintsUsed = [];
 
     gameStarted = false;
-
     gameFinished = false;
 
-    localStorage.removeItem("midnightMindProgress");
+    localStorage.removeItem(SAVE_KEY);
 
-       startGame();
+    startGame();
 }
-
 
 // CONNECT THE START BUTTON
 
@@ -959,9 +958,11 @@ if (hasSavedProgress) {
 
     document.getElementById("resumeGame")
         .addEventListener("click", () => {
+
             gameStarted = true;
             gameFinished = false;
 
+            saveProgress();
             displayPuzzle();
 
             gameArea.scrollIntoView({
