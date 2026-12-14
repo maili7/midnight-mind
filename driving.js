@@ -5,6 +5,7 @@ const ctx = canvas.getContext("2d");
 const distanceDisplay = document.getElementById("distanceDisplay");
 const bestDistanceDisplay = document.getElementById("bestDistanceDisplay");
 const speedDisplay = document.getElementById("speedDisplay");
+const fuelDisplay = document.getElementById("fuelDisplay");
 const coinDisplay = document.getElementById("coinDisplay");
 
 const gameOverlay = document.getElementById("gameOverlay");
@@ -546,7 +547,10 @@ function drawHUD() {
 
     speedDisplay.textContent =
         `${Math.floor(speed * 0.18)} km/h`;
-
+    
+    fuelDisplay.textContent =
+        `${Math.ceil(fuel)}%`;
+    
     coinDisplay.textContent = coins;
 }
 
