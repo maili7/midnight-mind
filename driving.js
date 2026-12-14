@@ -268,6 +268,7 @@ function drawTerrain() {
 }
 
 
+
 function drawCar() {
     const groundY = terrainHeight(distance + 25);
     const carY = groundY - 38 + car.suspension;
@@ -277,79 +278,175 @@ function drawCar() {
     ctx.translate(car.screenX, carY);
     ctx.rotate(car.angle);
 
-    // Car shadow
-    ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+    // Soft shadow
+    ctx.fillStyle = "rgba(35, 45, 25, 0.25)";
     ctx.beginPath();
-    ctx.ellipse(0, 25, 58, 9, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 27, 60, 10, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Wheels
-    const wheelPositions = [-30, 32];
+    // Rear and front chunky tyres
+    const wheelPositions = [-34, 37];
 
     wheelPositions.forEach(x => {
-        ctx.fillStyle = "#080a12";
-
+        ctx.fillStyle = "#292929";
         ctx.beginPath();
-        ctx.arc(x, 15, 15, 0, Math.PI * 2);
+        ctx.arc(x, 15, 16, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = "#00d9ff";
+        ctx.strokeStyle = "#454545";
         ctx.lineWidth = 3;
         ctx.stroke();
 
-        ctx.fillStyle = "#7c8da8";
+        // Rotating wheel spokes
+        ctx.save();
+        ctx.translate(x, 15);
+        ctx.rotate(distance * 0.08);
 
+        ctx.strokeStyle = "#f5d68b";
+        ctx.lineWidth = 3;
+
+        for (let i = 0; i < 4; i++) {
+            ctx.rotate(Math.PI / 2);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, -10);
+            ctx.stroke();
+        }
+
+        ctx.fillStyle = "#fff0b5";
         ctx.beginPath();
-        ctx.arc(x, 15, 5, 0, Math.PI * 2);
+        ctx.arc(0, 0, 5, 0, Math.PI * 2);
         ctx.fill();
+
+        ctx.restore();
     });
 
-    // Car body
-    const bodyGradient = ctx.createLinearGradient(
-        0,
-        -35,
-        0,
-        18
-    );
+    // Open kart seat
+    ctx.fillStyle = "#b94b32";
+    ctx.beginPath();
+    ctx.roundRect(-24, -39, 35, 38, 9);
+    ctx.fill();
 
-    bodyGradient.addColorStop(0, "#bd6cff");
-    bodyGradient.addColorStop(1, "#5427a5");
+    // Driver's body
+    ctx.fillStyle = "#3c9c75";
+    ctx.beginPath();
+    ctx.roundRect(-18, -43, 34, 29, 10);
+    ctx.fill();
 
-    ctx.fillStyle = bodyGradient;
-    ctx.shadowColor = "#9c4dff";
-    ctx.shadowBlur = 18;
+    // Driver's arm
+    ctx.strokeStyle = "#f0b47e";
+    ctx.lineWidth = 8;
+    ctx.lineCap = "round";
 
     ctx.beginPath();
-    ctx.moveTo(-52, 8);
-    ctx.lineTo(-43, -17);
-    ctx.lineTo(-20, -31);
-    ctx.lineTo(25, -31);
-    ctx.lineTo(47, -10);
-    ctx.lineTo(53, 8);
+    ctx.moveTo(7, -35);
+    ctx.lineTo(23, -22);
+    ctx.stroke();
+
+    // Driver's head
+    ctx.fillStyle = "#d99562";
+    ctx.beginPath();
+    ctx.arc(-2, -55, 15, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Colourful helmet
+    ctx.fillStyle = "#f04444";
+    ctx.beginPath();
+    ctx.arc(-2, -59, 17, Math.PI, Math.PI * 2);
+    ctx.lineTo(15, -55);
+    ctx.quadraticCurveTo(12, -68, -2, -76);
+    ctx.quadraticCurveTo(-18, -72, -19, -55);
     ctx.closePath();
     ctx.fill();
 
-    ctx.shadowBlur = 0;
+    // Helmet stripe
+    ctx.strokeStyle = "#ffe36e";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-3, -74);
+    ctx.lineTo(-3, -64);
+    ctx.stroke();
 
-    // Windows
-    ctx.fillStyle = "#101c35";
+    // Driver's face
+    ctx.fillStyle = "#fff3d5";
+    ctx.beginPath();
+    ctx.ellipse(8, -54, 8, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Eye
+    ctx.fillStyle = "#382b24";
+    ctx.beginPath();
+    ctx.arc(11, -55, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Smile
+    ctx.strokeStyle = "#8d4937";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(10, -50, 4, 0.2, 1.5);
+    ctx.stroke();
+
+    // Steering wheel
+    ctx.strokeStyle = "#393939";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(25, -28, 10, 0, Math.PI * 2);
+    ctx.stroke();
 
     ctx.beginPath();
-    ctx.moveTo(-19, -27);
-    ctx.lineTo(20, -27);
-    ctx.lineTo(37, -10);
-    ctx.lineTo(-31, -10);
+    ctx.moveTo(25, -28);
+    ctx.lineTo(25, -20);
+    ctx.stroke();
+
+    // Driver's hand on steering wheel
+    ctx.fillStyle = "#d99562";
+    ctx.beginPath();
+    ctx.arc(25, -28, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Kart body
+    ctx.fillStyle = "#ffd447";
+    ctx.beginPath();
+    ctx.moveTo(-54, 5);
+    ctx.lineTo(-48, -10);
+    ctx.lineTo(-24, -15);
+    ctx.lineTo(19, -13);
+    ctx.lineTo(48, -9);
+    ctx.lineTo(57, 3);
+    ctx.lineTo(48, 12);
+    ctx.lineTo(-47, 12);
     ctx.closePath();
     ctx.fill();
 
-    // Headlight
-    ctx.fillStyle = "#00eaff";
-    ctx.shadowColor = "#00eaff";
-    ctx.shadowBlur = 15;
+    // Red front bumper
+    ctx.fillStyle = "#ee5945";
+    ctx.beginPath();
+    ctx.roundRect(39, -3, 22, 12, 5);
+    ctx.fill();
 
-    ctx.fillRect(45, -5, 8, 7);
+    // Turquoise side panel
+    ctx.fillStyle = "#48c6b2";
+    ctx.beginPath();
+    ctx.roundRect(-20, -8, 35, 8, 3);
+    ctx.fill();
 
-    ctx.shadowBlur = 0;
+    // Small cheerful number on the side
+    ctx.fillStyle = "#fff8dc";
+    ctx.font = "bold 10px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("7", -3, -2);
+
+    // Front headlight
+    ctx.fillStyle = "#fff1a8";
+    ctx.beginPath();
+    ctx.arc(51, -5, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rear bumper
+    ctx.fillStyle = "#ee5945";
+    ctx.beginPath();
+    ctx.roundRect(-57, 1, 12, 8, 4);
+    ctx.fill();
 
     ctx.restore();
 }
