@@ -12,6 +12,17 @@ const overlayTitle = document.getElementById("overlayTitle");
 const overlayDescription = document.getElementById("overlayDescription");
 const startButton = document.getElementById("startDriving");
 
+const startScreen = document.getElementById("startScreen");
+const resultsScreen = document.getElementById("resultsScreen");
+const playAgainButton = document.getElementById("playAgainButton");
+
+const resultRecordMessage = document.getElementById("resultRecordMessage");
+const resultDistance = document.getElementById("resultDistance");
+const resultCoins = document.getElementById("resultCoins");
+const resultScore = document.getElementById("resultScore");
+const resultBest = document.getElementById("resultBest");
+const resultTotalCoins = document.getElementById("resultTotalCoins");
+
 const accelerateButton = document.getElementById("accelerateButton");
 const brakeButton = document.getElementById("brakeButton");
 
