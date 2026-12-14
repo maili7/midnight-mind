@@ -72,6 +72,7 @@ const stars = Array.from({ length: 100 }, () => ({
 }));
 
 const collectedCoins = new Set();
+const collectedFuel = new Set();
 
 function terrainHeight(worldX) {
     return (
@@ -538,6 +539,52 @@ function drawCoins() {
     }
 }
 
+function drawFuelPickups() {
+    const cameraX = distance - car.screenX;
+
+    const firstCan = Math.floor(cameraX / 1200) - 1;
+    const lastCan = Math.floor((cameraX + WIDTH) / 1200) + 1;
+
+    for (let i = firstCan; i <= lastCan; i++) {
+        if (i < 0 || collectedFuel.has(i)) {
+            continue;
+        }
+
+        const worldX = i * 1200 + 600;
+        const screenX = worldX - cameraX;
+        const canY = terrainHeight(worldX) - 65;
+
+        ctx.save();
+
+        // Jerrycan body
+        ctx.fillStyle = "#e94b3c";
+        ctx.fillRect(screenX - 12, canY - 16, 24, 30);
+
+        // Jerrycan handle
+        ctx.strokeStyle = "#f5f5f5";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(screenX - 6, canY - 23, 12, 9);
+
+        // Fuel symbol
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 17px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("F", screenX, canY + 5);
+
+        ctx.restore();
+
+        const carWorldX = distance + 25;
+
+        if (
+            Math.abs(carWorldX - worldX) < 30 &&
+            Math.abs(terrainHeight(carWorldX) - 65 - canY) < 40
+        ) {
+            collectedFuel.add(i);
+            fuel = Math.min(MAX_FUEL, fuel + 40);
+        }
+    }
+}
+
 function drawHUD() {
     distanceDisplay.textContent =
         `${Math.floor(distance)} m`;
@@ -558,6 +605,7 @@ function drawGame() {
     drawBackground();
     drawTerrain();
     drawCoins();
+    drawFuelPickups();
     drawCar();
     drawHUD();
 }
@@ -616,6 +664,7 @@ function startGame() {
     sessionStartingBest = bestDistance;
     fuel = MAX_FUEL;
     collectedCoins.clear();
+    collectedFuel.clear();
     running = true;
 
     startScreen.classList.add("hidden");
