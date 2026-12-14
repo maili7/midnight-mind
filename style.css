@@ -122,7 +122,7 @@ body {
 
 .game-hud {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 12px;
     margin-bottom: 15px;
 }
@@ -207,6 +207,44 @@ body {
     color: var(--muted);
     font-size: 13px;
     line-height: 1.8;
+}
+/* RESULTS SCREEN */
+
+.results-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.result-item {
+    padding: 14px 10px;
+    background: #080d18;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    text-align: center;
+}
+
+.result-item span,
+.result-item strong {
+    display: block;
+}
+
+.result-item span {
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+}
+
+.result-item strong {
+    color: var(--cyan);
+    font-size: 20px;
+    font-weight: 900;
+}
+
+#resultsScreen .start-button {
+    margin-top: 24px;
 }
 
 /* BUTTONS */
@@ -307,9 +345,10 @@ body {
     }
 
     .game-hud {
+        grid-template-columns: repeat(2, 1fr);
         gap: 6px;
     }
-
+    
     .hud-item {
         padding: 9px 4px;
     }
