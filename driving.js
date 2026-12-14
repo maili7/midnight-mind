@@ -40,6 +40,7 @@ let bestDistance = Number(localStorage.getItem("midnightBest_greenHills")) || 0;
 let speed = 0;
 let coins = Number(localStorage.getItem("midnightCoins")) || 0;
 let sessionCoins = 0;
+let sessionStartingBest = bestDistance;
 
 let accelerating = false;
 let braking = false;
@@ -513,6 +514,7 @@ function drawCoins() {
         ) {
             collectedCoins.add(i);
             coins += 1;
+            sessionCoins += 1;
 
             localStorage.setItem("midnightCoins", coins);
 
@@ -541,6 +543,31 @@ function drawGame() {
     drawCar();
     drawHUD();
 }
+function finishGame(reason) {
+    if (!running) {
+        return;
+    }
+
+    running = false;
+
+    const finalDistance = Math.floor(distance);
+    const isNewRecord = finalDistance > sessionStartingBest;
+    const finalScore = finalDistance + (sessionCoins * 50);
+
+    resultDistance.textContent = `${finalDistance} m`;
+    resultCoins.textContent = sessionCoins;
+    resultScore.textContent = finalScore;
+    resultBest.textContent = `${bestDistance} m`;
+    resultTotalCoins.textContent = coins;
+
+    resultRecordMessage.textContent = isNewRecord
+        ? `NEW PERSONAL BEST! ${reason}`
+        : reason;
+
+    startScreen.classList.add("hidden");
+    resultsScreen.classList.remove("hidden");
+    gameOverlay.classList.remove("hidden");
+}
 
 function gameLoop(timestamp) {
     if (!running) {
@@ -565,11 +592,20 @@ function startGame() {
         return;
     }
 
+    distance = 0;
+    speed = 0;
+    sessionCoins = 0;
+    sessionStartingBest = bestDistance;
+    collectedCoins.clear();
     running = true;
+
+    startScreen.classList.add("hidden");
+    resultsScreen.classList.add("hidden");
     gameOverlay.classList.add("hidden");
 
     lastTime = performance.now();
 
+    drawGame();
     requestAnimationFrame(gameLoop);
 }
 
@@ -584,6 +620,7 @@ function setControl(control, pressed) {
 }
 
 startButton.addEventListener("click", startGame);
+playAgainButton.addEventListener("click", startGame);
 
 window.addEventListener("keydown", event => {
     keys[event.key.toLowerCase()] = true;
