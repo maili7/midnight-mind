@@ -41,6 +41,9 @@ let speed = 0;
 let coins = Number(localStorage.getItem("midnightCoins")) || 0;
 let sessionCoins = 0;
 let sessionStartingBest = bestDistance;
+let fuel = 100;
+const MAX_FUEL = 100;
+const FUEL_CONSUMPTION = 2.5;
 
 let accelerating = false;
 let braking = false;
@@ -100,16 +103,27 @@ function updateCar(deltaTime) {
 
     speed = Math.max(0, Math.min(MAX_SPEED, speed));
 
-distance += speed * deltaTime;
+    if (speed > 0) {
+        fuel -= FUEL_CONSUMPTION * deltaTime;
+        fuel = Math.max(0, fuel);
+    }
 
-if (Math.floor(distance) > bestDistance) {
-    bestDistance = Math.floor(distance);
+    if (fuel <= 0) {
+        speed = 0;
+        finishGame("You ran out of fuel!");
+        return;
+    }
 
-    localStorage.setItem(
-        "midnightBest_greenHills",
-        bestDistance
-    );
-}
+    distance += speed * deltaTime;
+
+    if (Math.floor(distance) > bestDistance) {
+        bestDistance = Math.floor(distance);
+
+        localStorage.setItem(
+            "midnightBest_greenHills",
+            bestDistance
+        );
+    }
 
     const slope = terrainSlope(distance + 25);
 
@@ -596,6 +610,7 @@ function startGame() {
     speed = 0;
     sessionCoins = 0;
     sessionStartingBest = bestDistance;
+    fuel = MAX_FUEL;
     collectedCoins.clear();
     running = true;
 
