@@ -39,6 +39,7 @@ let distance = 0;
 let bestDistance = Number(localStorage.getItem("midnightBest_greenHills")) || 0;
 let speed = 0;
 let coins = Number(localStorage.getItem("midnightCoins")) || 0;
+let sessionCoins = 0;
 
 let accelerating = false;
 let braking = false;
