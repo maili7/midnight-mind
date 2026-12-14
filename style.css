@@ -140,13 +140,12 @@ body {
 }
 
 .hero-description {
-    max-width: 540px;
-    margin-top: 25px;
-    color: var(--muted);
-    font-size: 16px;
-    line-height: 1.9;
+    max-width: 620px;
+    font-size: 18px;
+    line-height: 1.8;
+    color: rgba(230, 235, 255, 0.75);
+    margin-top: 22px;
 }
-
 .start-button {
     margin-top: 35px;
     padding: 16px 30px;
