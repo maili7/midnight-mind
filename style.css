@@ -82,24 +82,38 @@ body {
 
 /* HERO SECTION */
 
+
+/* HERO SECTION */
+
 .hero {
-    min-height: 650px;
-    padding: 130px 8% 100px;
+    min-height: 720px;
+    padding: 140px 10% 120px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
+    position: relative;
+    overflow: hidden;
+
     background:
         radial-gradient(
-            ellipse at 80% 40%,
-            rgba(108, 91, 210, 0.17),
-            transparent 50%
+            ellipse at 85% 35%,
+            rgba(108, 91, 210, 0.25),
+            transparent 48%
         ),
         radial-gradient(
-            ellipse at 20% 90%,
-            rgba(40, 170, 190, 0.08),
+            ellipse at 15% 85%,
+            rgba(40, 170, 190, 0.13),
             transparent 45%
+        ),
+        linear-gradient(
+            135deg,
+            #080a16 0%,
+            #101426 55%,
+            #090d19 100%
         );
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .eyebrow {
