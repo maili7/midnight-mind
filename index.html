@@ -75,7 +75,7 @@
 
                 <div class="game-overlay" id="gameOverlay">
 
-                    <div class="overlay-content">
+                    <div class="overlay-content" id="startScreen">
 
                         <div class="overlay-icon">✦</div>
 
@@ -96,6 +96,57 @@
                             id="startDriving"
                         >
                             START ENGINE →
+                        </button>
+
+                    </div>
+
+                    <div class="overlay-content hidden" id="resultsScreen">
+
+                        <div class="overlay-icon">🏆</div>
+
+                        <p class="eyebrow">DRIVING SESSION COMPLETE</p>
+
+                        <h2>YOUR RESULTS</h2>
+
+                        <p id="resultRecordMessage">
+                            Keep pushing your limits!
+                        </p>
+
+                        <div class="results-grid">
+
+                            <div class="result-item">
+                                <span>DISTANCE</span>
+                                <strong id="resultDistance">0 m</strong>
+                            </div>
+
+                            <div class="result-item">
+                                <span>COINS EARNED</span>
+                                <strong id="resultCoins">0</strong>
+                            </div>
+
+                            <div class="result-item">
+                                <span>YOUR SCORE</span>
+                                <strong id="resultScore">0</strong>
+                            </div>
+
+                            <div class="result-item">
+                                <span>PERSONAL BEST</span>
+                                <strong id="resultBest">0 m</strong>
+                            </div>
+
+                            <div class="result-item">
+                                <span>TOTAL COINS</span>
+                                <strong id="resultTotalCoins">0</strong>
+                            </div>
+
+                        </div>
+
+                        <button
+                            type="button"
+                            class="start-button"
+                            id="playAgainButton"
+                        >
+                            DRIVE AGAIN →
                         </button>
 
                     </div>
