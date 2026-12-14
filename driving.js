@@ -95,37 +95,55 @@ function updateCar(deltaTime) {
         Math.min(speed / MAX_SPEED, 1) * 3;
 }
 
+
 function drawBackground() {
+    // Bright countryside sky
     const sky = ctx.createLinearGradient(0, 0, 0, HEIGHT);
 
-    sky.addColorStop(0, "#080b19");
-    sky.addColorStop(0.65, "#17102c");
-    sky.addColorStop(1, "#28133d");
+    sky.addColorStop(0, "#70c9f5");
+    sky.addColorStop(0.65, "#b5e8f5");
+    sky.addColorStop(1, "#e5f5d5");
 
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-    stars.forEach(star => {
-        ctx.globalAlpha = star.alpha;
-        ctx.fillStyle = "#d8eaff";
+    // Sun
+    ctx.fillStyle = "#fff3b0";
+    ctx.beginPath();
+    ctx.arc(790, 95, 43, 0, Math.PI * 2);
+    ctx.fill();
 
+    // Soft clouds
+    function drawCloud(x, y, scale) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
         ctx.beginPath();
-        ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+        ctx.arc(0, 10, 20, 0, Math.PI * 2);
+        ctx.arc(24, 0, 26, 0, Math.PI * 2);
+        ctx.arc(52, 12, 19, 0, Math.PI * 2);
+        ctx.arc(27, 17, 22, 0, Math.PI * 2);
         ctx.fill();
-    });
 
-    ctx.globalAlpha = 1;
+        ctx.restore();
+    }
 
-    ctx.fillStyle = "#11152b";
+    drawCloud(120, 90, 1);
+    drawCloud(440, 145, 0.75);
+    drawCloud(680, 55, 0.65);
 
+    // Distant mountain range
+    ctx.fillStyle = "#8ebc91";
     ctx.beginPath();
     ctx.moveTo(0, 330);
 
-    for (let x = 0; x <= WIDTH; x += 20) {
+    for (let x = 0; x <= WIDTH; x += 15) {
         const mountainY =
-            300 +
-            Math.sin((x + distance * 0.08) * 0.006) * 35 +
-            Math.sin((x + distance * 0.08) * 0.014) * 20;
+            255 +
+            Math.sin((x + distance * 0.06) * 0.005) * 38 +
+            Math.sin((x + distance * 0.06) * 0.012) * 20;
 
         ctx.lineTo(x, mountainY);
     }
@@ -134,11 +152,33 @@ function drawBackground() {
     ctx.lineTo(0, HEIGHT);
     ctx.closePath();
     ctx.fill();
+
+    // Closer green hills
+    ctx.fillStyle = "#579b63";
+    ctx.beginPath();
+    ctx.moveTo(0, 365);
+
+    for (let x = 0; x <= WIDTH; x += 12) {
+        const hillY =
+            315 +
+            Math.sin((x + distance * 0.12) * 0.004) * 30 +
+            Math.sin((x + distance * 0.12) * 0.009) * 15;
+
+        ctx.lineTo(x, hillY);
+    }
+
+    ctx.lineTo(WIDTH, HEIGHT);
+    ctx.lineTo(0, HEIGHT);
+    ctx.closePath();
+    ctx.fill();
 }
+
+
 
 function drawTerrain() {
     const cameraX = distance - car.screenX;
 
+    // Main grassy ground
     ctx.beginPath();
     ctx.moveTo(0, HEIGHT);
 
@@ -154,17 +194,19 @@ function drawTerrain() {
 
     const groundGradient = ctx.createLinearGradient(
         0,
-        330,
+        340,
         0,
         HEIGHT
     );
 
-    groundGradient.addColorStop(0, "#172b42");
-    groundGradient.addColorStop(1, "#080d19");
+    groundGradient.addColorStop(0, "#65a83e");
+    groundGradient.addColorStop(0.35, "#397d32");
+    groundGradient.addColorStop(1, "#174a29");
 
     ctx.fillStyle = groundGradient;
     ctx.fill();
 
+    // Natural grassy surface
     ctx.beginPath();
 
     for (let screenX = 0; screenX <= WIDTH; screenX += 5) {
@@ -178,14 +220,53 @@ function drawTerrain() {
         }
     }
 
-    ctx.strokeStyle = "#00d9ff";
-    ctx.lineWidth = 3;
-    ctx.shadowColor = "#00d9ff";
-    ctx.shadowBlur = 16;
+    ctx.strokeStyle = "#b1e66b";
+    ctx.lineWidth = 5;
     ctx.stroke();
 
-    ctx.shadowBlur = 0;
+    // Darker edge beneath the grass
+    ctx.beginPath();
+
+    for (let screenX = 0; screenX <= WIDTH; screenX += 5) {
+        const worldX = screenX + cameraX;
+        const y = terrainHeight(worldX) + 7;
+
+        if (screenX === 0) {
+            ctx.moveTo(screenX, y);
+        } else {
+            ctx.lineTo(screenX, y);
+        }
+    }
+
+    ctx.strokeStyle = "#28632e";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Small grass details
+    for (let i = 0; i < 65; i++) {
+        const worldX =
+            Math.floor(cameraX / 35) * 35 + i * 35;
+
+        const screenX = worldX - cameraX;
+
+        if (screenX < 0 || screenX > WIDTH) {
+            continue;
+        }
+
+        const groundY = terrainHeight(worldX);
+
+        ctx.strokeStyle = "#a8dc58";
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+        ctx.moveTo(screenX, groundY - 2);
+        ctx.lineTo(screenX - 3, groundY - 9);
+        ctx.moveTo(screenX, groundY - 2);
+        ctx.lineTo(screenX + 4, groundY - 8);
+        ctx.stroke();
+    }
 }
+
 
 function drawCar() {
     const groundY = terrainHeight(distance + 25);
