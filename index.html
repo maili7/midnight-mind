@@ -5,9 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description" content="Midnight Mind - A mysterious world of puzzles, riddles and brain challenges.">
+    <meta name="theme-color" content="#080b14">
+    <meta name="description" content="Midnight Mind - An endless midnight hill climbing adventure.">
 
-    <title>Midnight Mind | Puzzle Adventure</title>
+    <title>Midnight Mind | Night Drive</title>
 
     <link rel="stylesheet" href="style.css">
 </head>
@@ -19,116 +20,123 @@
             MIDNIGHT MIND<span>.</span>
         </a>
 
-        <nav class="main-nav" id="mainNavigation">
-            <a href="#home">Home</a>
-            <a href="#levels">Levels</a>
-            <a href="#leaderboard">Leaderboard</a>
-            <a href="#about">About</a>
-        </nav>
-
-        <button
-            class="menu-button"
-            id="menuButton"
-            type="button"
-            aria-label="Open menu"
-            aria-expanded="false"
-            aria-controls="mainNavigation"
-        >
-            ☰
-        </button>
+        <div class="header-status">
+            <span class="status-indicator"></span>
+            NIGHT DRIVE
+        </div>
     </header>
 
+    <main class="driving-page">
 
-<main>
-
-    <!-- HOME PAGE -->
-    <div class="page-view active" id="home">
-
-        <section class="hero">
-
-            <p class="eyebrow">WELCOME TO MINDFEST</p>
+        <section class="game-heading">
+            <p class="eyebrow">THE ROAD NEVER ENDS</p>
 
             <h1>
-                YOUR MIND IS<br>
-                YOUR GREATEST <span>WEAPON.</span>
+                CONQUER THE <span>UNKNOWN.</span>
             </h1>
 
-            <p class="hero-description">
-                Enter a mysterious world of riddles, hidden codes,
-                logic challenges and mind-bending puzzles.
-            </p>
-
-            <button class="start-button" id="startGame">
-                PLAY->
-            </button>
-
-            <p class="hero-note">
-                NO RULES TO BREAK. ONLY MYSTERIES TO SOLVE.
-            </p>
-
-        </section>
-
-        <section class="about-section" id="about">
-            <p class="eyebrow">ABOUT THE EXPERIENCE</p>
-            <h2>THINK. DISCOVER. <span>CONQUER.</span></h2>
             <p>
-                Midnight Mind is a puzzle adventure where every
-                challenge tests a different part of your thinking.
+                Start your engine. Master the terrain.
+                How far can you drive?
             </p>
         </section>
 
-    </div>
+        <section class="game-container">
 
-    <!-- CHALLENGES PAGE -->
-    <div class="page-view" id="levels">
+            <div class="game-hud">
 
-        <section class="game-section">
-
-            <div class="section-heading">
-                <p class="eyebrow">YOUR JOURNEY BEGINS</p>
-                <h2>CHOOSE YOUR <span>CHALLENGE.</span></h2>
-            </div>
-
-            <div class="game-placeholder" id="gameArea">
-                <div class="mystery-icon">✦</div>
-                <h3>THE FIRST MYSTERY</h3>
-                <p>Your first challenge is waiting.</p>
-                <p class="coming-soon">GAME ENGINE INITIALIZING...</p>
-            </div>
-
-        </section>
-
-    </div>
-
-    <!-- LEADERBOARD PAGE -->
-    <div class="page-view" id="leaderboard">
-
-        <section class="leaderboard-section">
-            <div class="section-heading">
-                <p class="eyebrow">THE MINDS THAT DARE</p>
-                <h2>THE <span>LEADERBOARD.</span></h2>
-            </div>
-
-            <div class="leaderboard-panel">
-                <div class="leaderboard-tabs" role="tablist" aria-label="Leaderboard type">
-                    <button class="leaderboard-tab active" id="globalTab" type="button" role="tab" aria-selected="true">GLOBAL</button>
-                    <button class="leaderboard-tab" id="personalTab" type="button" role="tab" aria-selected="false">PERSONAL</button>
+                <div class="hud-item">
+                    <span>DISTANCE</span>
+                    <strong id="distanceDisplay">0 m</strong>
                 </div>
 
-                <div id="leaderboardContent" class="leaderboard-content" aria-live="polite"></div>
+                <div class="hud-item">
+                    <span>SPEED</span>
+                    <strong id="speedDisplay">0 km/h</strong>
+                </div>
+
+                <div class="hud-item">
+                    <span>COINS</span>
+                    <strong id="coinDisplay">0</strong>
+                </div>
+
             </div>
+
+            <div class="canvas-wrapper">
+
+                <canvas id="gameCanvas">
+                    Your browser does not support HTML Canvas.
+                </canvas>
+
+                <div class="game-overlay" id="gameOverlay">
+
+                    <div class="overlay-content">
+
+                        <div class="overlay-icon">✦</div>
+
+                        <p class="eyebrow">MIDNIGHT MOTORSPORT</p>
+
+                        <h2 id="overlayTitle">
+                            READY TO DRIVE?
+                        </h2>
+
+                        <p id="overlayDescription">
+                            The hills are waiting.
+                            Your journey begins in the dark.
+                        </p>
+
+                        <button
+                            type="button"
+                            class="start-button"
+                            id="startDriving"
+                        >
+                            START ENGINE →
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="game-controls">
+
+                <div class="control-instructions">
+                    <span>← BRAKE</span>
+                    <span>ACCELERATE →</span>
+                </div>
+
+                <div class="control-buttons">
+
+                    <button
+                        type="button"
+                        id="brakeButton"
+                        aria-label="Brake"
+                    >
+                        ◀
+                    </button>
+
+                    <button
+                        type="button"
+                        id="accelerateButton"
+                        aria-label="Accelerate"
+                    >
+                        ▶
+                    </button>
+
+                </div>
+
+            </div>
+
         </section>
 
-    </div>
+        <section class="game-footer">
+            <p>ENDLESS TERRAIN. UNLIMITED POSSIBILITIES.</p>
+        </section>
 
-</main>
+    </main>
 
-
-    <footer class="site-footer">
-        <p>© 2026 MIDNIGHT MIND. ALL RIGHTS RESERVED.</p>
-    </footer>
-
-    <script src="script.js"></script>
+    <script src="driving.js"></script>
 
 </body>
 </html>
