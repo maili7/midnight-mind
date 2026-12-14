@@ -3,6 +3,7 @@ const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
 const distanceDisplay = document.getElementById("distanceDisplay");
+const bestDistanceDisplay = document.getElementById("bestDistanceDisplay");
 const speedDisplay = document.getElementById("speedDisplay");
 const coinDisplay = document.getElementById("coinDisplay");
 
@@ -24,6 +25,7 @@ let running = false;
 let lastTime = 0;
 
 let distance = 0;
+let bestDistance = Number(localStorage.getItem("midnightBest_greenHills")) || 0;
 let speed = 0;
 let coins = Number(localStorage.getItem("midnightCoins")) || 0;
 
@@ -85,7 +87,16 @@ function updateCar(deltaTime) {
 
     speed = Math.max(0, Math.min(MAX_SPEED, speed));
 
-    distance += speed * deltaTime;
+distance += speed * deltaTime;
+
+if (Math.floor(distance) > bestDistance) {
+    bestDistance = Math.floor(distance);
+
+    localStorage.setItem(
+        "midnightBest_greenHills",
+        bestDistance
+    );
+}
 
     const slope = terrainSlope(distance + 25);
 
@@ -501,6 +512,9 @@ function drawCoins() {
 function drawHUD() {
     distanceDisplay.textContent =
         `${Math.floor(distance)} m`;
+
+    bestDistanceDisplay.textContent =
+        `${bestDistance} m`;
 
     speedDisplay.textContent =
         `${Math.floor(speed * 0.18)} km/h`;
