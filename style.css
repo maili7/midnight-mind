@@ -830,3 +830,12 @@ body {
         grid-template-columns: 1fr;
     }
 }
+/* PAGE NAVIGATION */
+
+.page-view {
+    display: none;
+}
+
+.page-view.active {
+    display: block;
+}
