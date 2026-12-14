@@ -808,16 +808,29 @@ if (startButton) {
     startButton.addEventListener("click", startGame);
 }
 
+
 // MOBILE NAVIGATION
+
 const menuButton = document.getElementById("menuButton");
 const mainNavigation = document.getElementById("mainNavigation");
+const pageViews = document.querySelectorAll(".page-view");
+
+function showPage(pageId) {
+    pageViews.forEach(page => {
+        page.classList.toggle("active", page.id === pageId);
+    });
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
 
 if (menuButton && mainNavigation) {
     menuButton.addEventListener("click", () => {
         const isOpen = mainNavigation.classList.toggle("is-open");
 
         menuButton.setAttribute("aria-expanded", String(isOpen));
-
         menuButton.setAttribute(
             "aria-label",
             isOpen ? "Close menu" : "Open menu"
@@ -827,16 +840,31 @@ if (menuButton && mainNavigation) {
     });
 
     mainNavigation.querySelectorAll("a").forEach(link => {
-        link.addEventListener("click", () => {
-            mainNavigation.classList.remove("is-open");
+        link.addEventListener("click", event => {
+            event.preventDefault();
 
+            const pageId = link.getAttribute("href").slice(1);
+
+            if (document.getElementById(pageId)?.classList.contains("page-view")) {
+                showPage(pageId);
+            }
+
+            mainNavigation.classList.remove("is-open");
             menuButton.setAttribute("aria-expanded", "false");
             menuButton.setAttribute("aria-label", "Open menu");
-
             menuButton.textContent = "☰";
         });
     });
 }
+
+// PLAY BUTTON OPENS THE CHALLENGES PAGE
+
+if (startButton) {
+    startButton.addEventListener("click", () => {
+        showPage("levels");
+    });
+}
+
 
 // LEADERBOARD DATA
 const leaderboardContent = document.getElementById("leaderboardContent");
