@@ -802,9 +802,13 @@ function resetGame() {
 
 // CONNECT THE START BUTTON
 
-startButton.addEventListener("click", startGame);
-// MOBILE NAVIGATION
+const startButton = document.getElementById("startGame");
 
+if (startButton) {
+    startButton.addEventListener("click", startGame);
+}
+
+// MOBILE NAVIGATION
 const menuButton = document.getElementById("menuButton");
 const mainNavigation = document.getElementById("mainNavigation");
 
