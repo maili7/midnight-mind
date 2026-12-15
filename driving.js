@@ -55,13 +55,23 @@ const car = {
     width: 100,
     height: 48,
     angle: 0,
-    suspension: 0
+    suspension: 0,
+    grounded: true,
+    verticalVelocity: 0,
+    verticalOffset: 0,
+    landingBounce: 0,
+    previousSlope: terrainSlope(distance + 25)
 };
 
 const MAX_SPEED = 520;
 const ACCELERATION = 260;
 const BRAKE_POWER = 520;
 const FRICTION = 65;
+const GRAVITY = 1250;
+const JUMP_FORCE = 260;
+const LANDING_BOUNCE = 0.28;
+const SUSPENSION_DAMPING = 9;
+const MAX_AIR_ANGLE = 0.45;
 
 const keys = {};
 
@@ -164,7 +174,7 @@ function updateCar(deltaTime) {
             car.grounded = true;
 
             car.landingBounce = Math.min(
-                Math.abs(car.verticalVelocity) * 0.035,
+                Math.abs(car.verticalVelocity) * LANDING_BOUNCE,
                 9
             );
 
@@ -378,7 +388,7 @@ function drawTerrain() {
 
 function drawCar() {
     const groundY = terrainHeight(distance + 25);
-    const carY = groundY - 41 + car.suspension;
+    const carY = groundY - 41 + car.suspension - car.verticalOffset;
 
     ctx.save();
     ctx.translate(car.screenX, carY);
