@@ -1,4 +1,3 @@
-
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -186,8 +185,8 @@ function updateCar(deltaTime) {
             launchStrength > 180
         ) {
             car.verticalVelocity = Math.min(
-                650,
-                Math.max(380, launchStrength)
+                JUMP_FORCE,
+                Math.max(420, launchStrength)
             );
 
             car.grounded = false;
