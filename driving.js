@@ -65,10 +65,10 @@ const car = {
     previousSlope: terrainSlope(distance + 25)
 };
 
-const MAX_SPEED = 520;
-const ACCELERATION = 260;
-const BRAKE_POWER = 520;
-const FRICTION = 65;
+const MAX_SPEED = 850;
+const ACCELERATION = 420;
+const BRAKE_POWER = 650;
+const FRICTION = 85;
 const GRAVITY = 1250;
 const JUMP_FORCE = 260;
 const LANDING_BOUNCE = 0.28;
