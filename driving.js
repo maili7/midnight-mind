@@ -170,12 +170,24 @@ function updateCar(deltaTime) {
     car.previousSlope = slope;
 
     if (car.grounded && speed > 0) {
-        const terrainLift = Math.max(0, -slopeChange);
+        const downhillSlope = Math.max(0, -slope);
 
-        if (terrainLift > 0.025) {
+        const terrainLift = Math.max(
+            0,
+            -slopeChange
+        );
+
+        const launchStrength =
+            downhillSlope * speed * 1.8 +
+            terrainLift * speed * 2.5;
+
+        if (
+            downhillSlope > 0.12 &&
+            launchStrength > 180
+        ) {
             car.verticalVelocity = Math.min(
-                JUMP_FORCE,
-                terrainLift * speed * 0.8
+                650,
+                Math.max(380, launchStrength)
             );
 
             car.grounded = false;
