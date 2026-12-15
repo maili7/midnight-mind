@@ -118,6 +118,7 @@ function updateCar(deltaTime) {
         return;
     }
 
+    const previousDistance = distance;
     distance += speed * deltaTime;
 
     if (Math.floor(distance) > bestDistance) {
@@ -130,11 +131,60 @@ function updateCar(deltaTime) {
     }
 
     const slope = terrainSlope(distance + 25);
+    const slopeChange = slope - car.previousSlope;
 
-    car.angle = Math.atan(slope);
+    car.previousSlope = slope;
 
-    car.suspension = Math.sin(distance * 0.035) *
-        Math.min(speed / MAX_SPEED, 1) * 3;
+    if (car.grounded && speed > 0) {
+        const terrainLift = Math.max(0, -slopeChange);
+
+        if (terrainLift > 0.025) {
+            car.verticalVelocity = Math.min(
+                JUMP_FORCE,
+                terrainLift * speed * 0.8
+            );
+
+            car.grounded = false;
+        }
+    }
+
+    if (!car.grounded) {
+        car.verticalVelocity -= GRAVITY * deltaTime;
+        car.verticalOffset += car.verticalVelocity * deltaTime;
+
+        car.angle = Math.max(
+            -MAX_AIR_ANGLE,
+            Math.min(MAX_AIR_ANGLE, slope * 0.35)
+        );
+
+        const groundY = terrainHeight(distance + 25);
+
+        if (car.verticalOffset <= 0) {
+            car.verticalOffset = 0;
+            car.grounded = true;
+
+            car.landingBounce = Math.min(
+                Math.abs(car.verticalVelocity) * 0.035,
+                9
+            );
+
+            car.verticalVelocity = 0;
+        }
+    } else {
+        car.angle = Math.atan(slope);
+        car.verticalVelocity = 0;
+    }
+
+    car.landingBounce *= Math.exp(
+        -SUSPENSION_DAMPING * deltaTime
+    );
+
+    if (car.grounded) {
+        car.suspension =
+            Math.sin(distance * 0.035) *
+            Math.min(speed / MAX_SPEED, 1) * 3 -
+            car.landingBounce;
+    }
 }
 
 function updateFuelEffects(deltaTime) {
