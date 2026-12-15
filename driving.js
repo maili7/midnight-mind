@@ -94,11 +94,28 @@ const collectedFuel = new Set();
 const fuelEffects = [];
 
 function terrainHeight(worldX) {
+    const rollingHills =
+        Math.sin(worldX * 0.0025) * 55 +
+        Math.sin(worldX * 0.006) * 28;
+
+    const largeHills =
+        Math.sin(worldX * 0.0009 + 1.5) * 75;
+
+    const steepHills =
+        Math.sin(worldX * 0.004 + 2) * 35;
+
+    const cliffWaves =
+        Math.pow(
+            Math.max(0, Math.sin(worldX * 0.0018 + 1)),
+            5
+        ) * 65;
+
     return (
         395 +
-        Math.sin(worldX * 0.003) * 65 +
-        Math.sin(worldX * 0.007) * 24 +
-        Math.sin(worldX * 0.0012 + 2) * 45
+        rollingHills +
+        largeHills +
+        steepHills +
+        cliffWaves
     );
 }
 
