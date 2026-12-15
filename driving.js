@@ -55,6 +55,8 @@ const car = {
     width: 100,
     height: 48,
     angle: 0,
+    angularVelocity: 0,
+    airborneRotationAngle: 0,
     suspension: 0,
     grounded: true,
     verticalVelocity: 0,
@@ -160,6 +162,8 @@ function updateCar(deltaTime) {
             );
 
             car.grounded = false;
+            car.angularVelocity = 0;
+            car.airborneRotationAngle = car.angle;
         }
     }
 
@@ -167,12 +171,45 @@ function updateCar(deltaTime) {
         car.verticalVelocity -= GRAVITY * deltaTime;
         car.verticalOffset += car.verticalVelocity * deltaTime;
 
-        car.angle = Math.max(
-            -MAX_AIR_ANGLE,
-            Math.min(MAX_AIR_ANGLE, slope * 0.35)
+        const rotationInput =
+            Number(braking) - Number(accelerating);
+
+        const speedFactor =
+            0.25 + 0.75 * Math.min(speed / MAX_SPEED, 1);
+
+        if (rotationInput !== 0) {
+            car.angularVelocity +=
+                rotationInput *
+                AIR_ROTATION_ACCELERATION *
+                speedFactor *
+                deltaTime;
+
+            car.angularVelocity *= Math.exp(
+                -AIR_ROTATION_DAMPING * deltaTime
+            );
+        } else {
+            const uprightAngle = Math.atan2(
+                Math.sin(car.airborneRotationAngle),
+                Math.cos(car.airborneRotationAngle)
+            );
+
+            car.angularVelocity += (
+                -AIR_STABILIZATION_STRENGTH * uprightAngle -
+                AIR_STABILIZATION_DAMPING * car.angularVelocity
+            ) * deltaTime;
+        }
+
+        car.angularVelocity = Math.max(
+            -MAX_AIR_ROTATION_SPEED,
+            Math.min(
+                MAX_AIR_ROTATION_SPEED,
+                car.angularVelocity
+            )
         );
 
-        const groundY = terrainHeight(distance + 25);
+        car.airborneRotationAngle +=
+            car.angularVelocity * deltaTime;
+        car.angle = car.airborneRotationAngle;
 
         if (car.verticalOffset <= 0) {
             car.verticalOffset = 0;
