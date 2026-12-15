@@ -67,10 +67,11 @@ const MAX_SPEED = 520;
 const ACCELERATION = 260;
 const BRAKE_POWER = 520;
 const FRICTION = 65;
-const GRAVITY = 900;
+const GRAVITY = 1250;
 const JUMP_FORCE = 260;
-const MAX_AIR_ANGLE = 0.55;
-const SUSPENSION_DAMPING = 8;
+const LANDING_BOUNCE = 0.28;
+const SUSPENSION_DAMPING = 9;
+const MAX_AIR_ANGLE = 0.45;
 
 const keys = {};
 
@@ -173,7 +174,7 @@ function updateCar(deltaTime) {
             car.grounded = true;
 
             car.landingBounce = Math.min(
-                Math.abs(car.verticalVelocity) * 0.035,
+                Math.abs(car.verticalVelocity) * LANDING_BOUNCE,
                 9
             );
 
