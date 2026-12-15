@@ -35,6 +35,7 @@ canvas.height = HEIGHT;
 
 let running = false;
 let lastTime = 0;
+let gameTime = 0;
 
 let distance = 0;
 let bestDistance = Number(localStorage.getItem("midnightBest_greenHills")) || 0;
@@ -73,6 +74,7 @@ const stars = Array.from({ length: 100 }, () => ({
 
 const collectedCoins = new Set();
 const collectedFuel = new Set();
+const fuelEffects = [];
 
 function terrainHeight(worldX) {
     return (
@@ -133,6 +135,16 @@ function updateCar(deltaTime) {
 
     car.suspension = Math.sin(distance * 0.035) *
         Math.min(speed / MAX_SPEED, 1) * 3;
+}
+
+function updateFuelEffects(deltaTime) {
+    for (const effect of fuelEffects) {
+        effect.age += deltaTime;
+    }
+
+    while (fuelEffects.length && fuelEffects[0].age >= 1.1) {
+        fuelEffects.shift();
+    }
 }
 
 
@@ -577,36 +589,143 @@ function drawFuelPickups() {
 
         const worldX = i * 1200 + 600;
         const screenX = worldX - cameraX;
-        const canY = terrainHeight(worldX) - 65;
+        const bob = Math.sin(gameTime * 3.2 + i) * 4;
+        const pickupY = terrainHeight(worldX) - 65;
+        const canY = pickupY + bob;
+        const pulse = 0.5 + Math.sin(gameTime * 4 + i) * 0.5;
 
         ctx.save();
+        ctx.translate(screenX, canY);
+        ctx.rotate(Math.sin(gameTime * 2.4 + i) * 0.06);
 
-        // Jerrycan body
-        ctx.fillStyle = "#e94b3c";
-        ctx.fillRect(screenX - 12, canY - 16, 24, 30);
+        ctx.fillStyle = `rgba(255, 210, 82, ${0.08 + pulse * 0.12})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 3, 34 + pulse * 7, 36 + pulse * 7, 0, 0, Math.PI * 2);
+        ctx.fill();
 
-        // Jerrycan handle
-        ctx.strokeStyle = "#f5f5f5";
+        ctx.fillStyle = "rgba(36, 57, 34, 0.28)";
+        ctx.beginPath();
+        ctx.ellipse(0, 21, 17, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#7b3025";
+        ctx.beginPath();
+        ctx.roundRect(-7, -27, 14, 8, 2);
+        ctx.fill();
+        ctx.strokeStyle = "#f7d58b";
         ctx.lineWidth = 4;
-        ctx.strokeRect(screenX - 6, canY - 23, 12, 9);
+        ctx.beginPath();
+        ctx.roundRect(-8, -29, 16, 13, 4);
+        ctx.stroke();
+        ctx.fillStyle = "#d94c37";
+        ctx.beginPath();
+        ctx.roundRect(-15, -20, 30, 39, 5);
+        ctx.fill();
+        ctx.fillStyle = "#f16a46";
+        ctx.beginPath();
+        ctx.moveTo(-10, -16);
+        ctx.lineTo(-2, -18);
+        ctx.lineTo(-2, 15);
+        ctx.lineTo(-11, 16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#842f29";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-15, -20, 30, 39, 5);
+        ctx.stroke();
 
-        // Fuel symbol
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 17px Arial";
+        ctx.fillStyle = "#fff2c2";
+        ctx.beginPath();
+        ctx.roundRect(-10, -7, 20, 15, 3);
+        ctx.fill();
+        ctx.fillStyle = "#d94835";
+        ctx.font = "bold 12px Arial";
         ctx.textAlign = "center";
-        ctx.fillText("F", screenX, canY + 5);
-
+        ctx.textBaseline = "middle";
+        ctx.fillText("FUEL", 0, 1);
+        ctx.fillStyle = `rgba(255, 244, 194, ${0.6 + pulse * 0.4})`;
+        ctx.beginPath();
+        ctx.arc(11, -14, 2.5, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
 
         const carWorldX = distance + 25;
 
         if (
             Math.abs(carWorldX - worldX) < 30 &&
-            Math.abs(terrainHeight(carWorldX) - 65 - canY) < 40
+            Math.abs(terrainHeight(carWorldX) - 65 - pickupY) < 40
         ) {
             collectedFuel.add(i);
+            const previousFuel = fuel;
             fuel = Math.min(MAX_FUEL, fuel + 40);
+            const fuelRestored = Math.round(fuel - previousFuel);
+            fuelEffects.push({
+                worldX,
+                worldY: canY,
+                age: 0,
+                fuelRestored,
+                particles: Array.from({ length: 14 }, (_, particle) => ({
+                    angle: (Math.PI * 2 * particle) / 14 + Math.random() * 0.12,
+                    speed: 35 + Math.random() * 65,
+                    size: 2 + Math.random() * 3,
+                    rotation: Math.random() * Math.PI * 2
+                }))
+            });
         }
+    }
+}
+
+function drawFuelEffects() {
+    const cameraX = distance - car.screenX;
+
+    for (const effect of fuelEffects) {
+        const screenX = effect.worldX - cameraX;
+        const alpha = Math.max(0, 1 - effect.age / 1.1);
+        const burstRadius = 16 + effect.age * 54;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = "#fff0a4";
+        ctx.lineWidth = 3 * alpha;
+        ctx.beginPath();
+        ctx.arc(screenX, effect.worldY, burstRadius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        for (const particle of effect.particles) {
+            const particleDistance = particle.speed * effect.age;
+            const particleX = screenX + Math.cos(particle.angle) * particleDistance;
+            const particleY = effect.worldY +
+                Math.sin(particle.angle) * particleDistance -
+                effect.age * 18;
+
+            ctx.save();
+            ctx.translate(particleX, particleY);
+            ctx.rotate(particle.rotation + effect.age * 4);
+            ctx.fillStyle = "#ffe785";
+            ctx.beginPath();
+            ctx.moveTo(0, -particle.size * alpha);
+            ctx.lineTo(particle.size * alpha * 0.55, 0);
+            ctx.lineTo(0, particle.size * alpha);
+            ctx.lineTo(-particle.size * alpha * 0.55, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        const message = effect.fuelRestored > 0
+            ? `FUEL +${effect.fuelRestored}`
+            : "FUEL FULL";
+        const messageY = effect.worldY - 30 - effect.age * 34;
+        ctx.font = "bold 16px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "rgba(31, 57, 38, 0.85)";
+        ctx.strokeText(message, screenX, messageY);
+        ctx.fillStyle = "#fff3bd";
+        ctx.fillText(message, screenX, messageY);
+        ctx.restore();
     }
 }
 
@@ -631,6 +750,7 @@ function drawGame() {
     drawTerrain();
     drawCoins();
     drawFuelPickups();
+    drawFuelEffects();
     drawCar();
     drawHUD();
 }
@@ -671,8 +791,10 @@ function gameLoop(timestamp) {
     );
 
     lastTime = timestamp;
+    gameTime += deltaTime;
 
     updateCar(deltaTime);
+    updateFuelEffects(deltaTime);
     drawGame();
 
     requestAnimationFrame(gameLoop);
@@ -685,11 +807,13 @@ function startGame() {
 
     distance = 0;
     speed = 0;
+    gameTime = 0;
     sessionCoins = 0;
     sessionStartingBest = bestDistance;
     fuel = MAX_FUEL;
     collectedCoins.clear();
     collectedFuel.clear();
+    fuelEffects.length = 0;
     running = true;
 
     startScreen.classList.add("hidden");
