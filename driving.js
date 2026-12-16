@@ -981,6 +981,7 @@ function startGame() {
     }
 
     distance = 0;
+    furthestDistance = 0;
     speed = 0;
     gameTime = 0;
     sessionCoins = 0;
