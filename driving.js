@@ -280,7 +280,7 @@ function updateCar(deltaTime) {
 
             const landingAngleTolerance = Math.max(
                 0.25,
-                MAX_LANDING_ANGLE - distance * 0.0003
+                MAX_LANDING_ANGLE - furthestDistance * 0.0003
             );
 
             if (Math.abs(landingAngle) > landingAngleTolerance) {
@@ -936,6 +936,8 @@ function finishGame(reason) {
     }
 
     running = false;
+    accelerating = false;
+    braking = false;
 
     const finalDistance = Math.floor(distance);
     const isNewRecord = finalDistance > sessionStartingBest;
@@ -988,6 +990,20 @@ function startGame() {
     sessionCoins = 0;
     sessionStartingBest = bestDistance;
     fuel = MAX_FUEL;
+
+    car.angle = 0;
+    car.angularVelocity = 0;
+    car.airborneRotationAngle = 0;
+    car.grounded = true;
+    car.verticalVelocity = 0;
+    car.verticalOffset = 0;
+    car.landingBounce = 0;
+    car.suspension = 0;
+    car.previousSlope = terrainSlope(25);
+
+    accelerating = false;
+    braking = false;
+
     collectedCoins.clear();
     collectedFuel.clear();
     fuelEffects.length = 0;
@@ -1002,7 +1018,6 @@ function startGame() {
     drawGame();
     requestAnimationFrame(gameLoop);
 }
-
 function setControl(control, pressed) {
     if (control === "accelerate") {
         accelerating = pressed;
@@ -1051,6 +1066,10 @@ function connectTouchButton(button, control) {
     button.addEventListener("pointerup", () => {
         setControl(control, false);
     });
+    
+    button.addEventListener("pointerout", () => {
+        setControl(control, false);
+    });    
 
     button.addEventListener("pointerleave", () => {
         setControl(control, false);
