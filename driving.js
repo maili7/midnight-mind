@@ -119,10 +119,17 @@ function terrainHeight(worldX) {
 }
 
 function terrainSlope(worldX) {
-    const difference = terrainHeight(worldX + 8) -
-        terrainHeight(worldX - 8);
+    const sampleDistance = 6;
 
-    return difference / 16;
+    const difference =
+        terrainHeight(worldX + sampleDistance) -
+        terrainHeight(worldX - sampleDistance);
+
+    const localVariation =
+        Math.sin(worldX * 0.013) * 0.08 +
+        Math.sin(worldX * 0.027 + 2) * 0.05;
+
+    return difference / (sampleDistance * 2) + localVariation;
 }
 
 function updateCar(deltaTime) {
