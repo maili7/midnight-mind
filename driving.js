@@ -520,6 +520,7 @@ function drawBackground() {
     ], "#286b96");
 
     // Snow cap on smaller mountain
+    drawMountain([
         [115, 166],
         [145, 145],
         [175, 162],
