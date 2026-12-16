@@ -65,6 +65,7 @@ const car = {
 };
 
 const MAX_SPEED = 850;
+const MAX_REVERSE_SPEED = 320;
 const ACCELERATION = 420;
 const BRAKE_POWER = 650;
 const FRICTION = 85;
