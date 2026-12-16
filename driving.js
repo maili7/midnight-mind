@@ -177,6 +177,31 @@ function updateCar(deltaTime) {
 
     distance = Math.max(0, distance + speed * deltaTime);
 
+    const cameraX = distance - car.screenX;
+    const firstRock = Math.floor(cameraX / 950) - 1;
+    const lastRock = Math.floor((cameraX + WIDTH) / 950) + 1;
+
+    for (let i = firstRock; i <= lastRock; i++) {
+        if (i < 0) {
+            continue;
+        }
+
+        const rockX = i * 950 + 750 +
+            Math.sin(gameTime * 1.4 + i) * 65;
+
+        const rockGroundY = terrainHeight(rockX);
+        const carGroundY = terrainHeight(distance + 25);
+
+        if (
+            car.grounded &&
+            Math.abs(distance + 25 - rockX) < 38 &&
+            Math.abs(carGroundY - rockGroundY) < 12
+        ) {
+            finishGame("You crashed into a rock!");
+            return;
+        }
+    }
+
     if (distance === 0 && speed < 0) {
         speed = 0;
     }
@@ -313,6 +338,7 @@ function updateCar(deltaTime) {
             car.landingBounce;
     }
 }
+
 function updateFuelEffects(deltaTime) {
     for (const effect of fuelEffects) {
         effect.age += deltaTime;
@@ -367,7 +393,33 @@ function drawBackground() {
     drawCloud(120, 92, 1);
     drawCloud(442, 145, 0.72);
     drawCloud(667, 65, 0.67);
+    
+    // Distant birds flying above the mountains
+    const birdOffset = distance * 0.035;
 
+    function drawBird(x, y, scale) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        ctx.strokeStyle = "#425d65";
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+
+        ctx.beginPath();
+        ctx.moveTo(-9, 0);
+        ctx.quadraticCurveTo(-5, -6, 0, 0);
+        ctx.quadraticCurveTo(5, -6, 9, 0);
+        ctx.stroke();
+
+        ctx.restore();
+    }
+
+    drawBird(330 - birdOffset, 105, 0.8);
+    drawBird(365 - birdOffset, 88, 0.65);
+    drawBird(395 - birdOffset, 112, 0.55);
+    drawBird(560 - birdOffset, 82, 0.7);
+    
     function drawRidge(base, color, parallax, phase, amplitude) {
         const offset = distance * parallax;
         ctx.beginPath();
@@ -384,10 +436,371 @@ function drawBackground() {
         ctx.fillStyle = color;
         ctx.fill();
     }
+    
+    // Distant snow-capped mountain range
+    const mountainOffset = distance * 0.025;
+
+    function drawMountain(points, color) {
+        ctx.beginPath();
+        ctx.moveTo(
+            points[0][0] - mountainOffset,
+            points[0][1]
+        );
+
+        for (let i = 1; i < points.length; i++) {
+            ctx.lineTo(
+                points[i][0] - mountainOffset,
+                points[i][1]
+            );
+        }
+
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+    }
+
+    // Third distant mountain peak
+    drawMountain([
+        [620, 225],
+        [735, 150],
+        [790, 178],
+        [900, 225]
+    ], "#4388ad");
+
+    // Third mountain shadow
+    drawMountain([
+        [735, 150],
+        [790, 178],
+        [900, 225],
+        [820, 207]
+    ], "#34769c");
+
+    // Snow cap on third mountain
+    drawMountain([
+        [704, 170],
+        [735, 150],
+        [766, 166],
+        [748, 163],
+        [735, 174],
+        [722, 163]
+    ], "#f4f8f5");
+    
+    // Main mountain
+    drawMountain([
+        [250, 220],
+        [405, 125],
+        [465, 91],
+        [515, 125],
+        [665, 220]
+    ], "#287bb5");
+
+    // Mountain shadow
+    drawMountain([
+        [405, 125],
+        [465, 91],
+        [515, 125],
+        [665, 220],
+        [535, 190]
+    ], "#17649d");
+
+    // Smaller distant mountain peak
+    drawMountain([
+        [35, 220],
+        [145, 145],
+        [205, 180],
+        [265, 220]
+    ], "#397fa8");
+
+    // Mountain shadow
+    drawMountain([
+        [145, 145],
+        [205, 180],
+        [265, 220],
+        [190, 205]
+    ], "#286b96");
+
+    // Snow cap on smaller mountain
+        [115, 166],
+        [145, 145],
+        [175, 162],
+        [157, 158],
+        [145, 169],
+        [132, 158]
+    ], "#f4f8f5");
+
+    // Icy highlight along the smaller mountain slope
+    drawMountain([
+        [145, 145],
+        [205, 180],
+        [265, 220],
+        [215, 197],
+        [175, 165]
+    ], "#6fa5c4");
+    
+    // Snow cap
+    drawMountain([
+        [405, 125],
+        [465, 91],
+        [515, 125],
+        [485, 116],
+        [465, 132],
+        [446, 113]
+    ], "#f4f8f5");
+
+    // Icy highlight along the main mountain slope
+    drawMountain([
+        [465, 91],
+        [515, 125],
+        [665, 220],
+        [575, 183],
+        [510, 137]
+    ], "#6fa5c4");
+    
+    // Distant waterfall
+    ctx.fillStyle = "rgba(35, 91, 120, 0.55)";
+    ctx.beginPath();
+    ctx.moveTo(810, 190);
+    ctx.lineTo(838, 190);
+    ctx.lineTo(850, 265);
+    ctx.lineTo(798, 265);
+    ctx.closePath();
+    ctx.fill();
+
+    // Falling water
+    const waterfall = ctx.createLinearGradient(0, 190, 0, 265);
+    waterfall.addColorStop(0, "#e7f5f3");
+    waterfall.addColorStop(0.55, "#8ed4df");
+    waterfall.addColorStop(1, "#d8f2ef");
+    ctx.fillStyle = waterfall;
+    ctx.beginPath();
+    ctx.moveTo(817, 190);
+    ctx.lineTo(832, 190);
+    ctx.lineTo(842, 263);
+    ctx.lineTo(808, 263);
+    ctx.closePath();
+    ctx.fill();
+
+    // Waterfall highlights
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(821, 197);
+    ctx.lineTo(824, 250);
+    ctx.moveTo(829, 198);
+    ctx.lineTo(835, 255);
+    ctx.stroke();
+
+    // Waterfall splash
+    ctx.fillStyle = "rgba(235, 250, 250, 0.8)";
+    ctx.beginPath();
+    ctx.ellipse(825, 265, 25, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Distant lake beneath the waterfall
+    const lakeGradient = ctx.createLinearGradient(0, 265, 0, 310);
+    lakeGradient.addColorStop(0, "#83c9d5");
+    lakeGradient.addColorStop(0.5, "#4d9fb5");
+    lakeGradient.addColorStop(1, "#397f9b");
+
+    ctx.fillStyle = lakeGradient;
+    ctx.beginPath();
+    ctx.moveTo(760, 274);
+    ctx.quadraticCurveTo(825, 263, 890, 275);
+    ctx.lineTo(930, 305);
+    ctx.lineTo(735, 305);
+    ctx.closePath();
+    ctx.fill();
+
+    // Gentle lake reflections
+    ctx.strokeStyle = "rgba(225, 249, 247, 0.55)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(785, 282);
+    ctx.lineTo(855, 282);
+    ctx.moveTo(770, 290);
+    ctx.lineTo(890, 290);
+    ctx.moveTo(805, 298);
+    ctx.lineTo(875, 298);
+    ctx.stroke();
+    
+    // Soft mist around the waterfall and lake
+    ctx.fillStyle = "rgba(235, 248, 246, 0.32)";
+
+    ctx.beginPath();
+    ctx.ellipse(810, 270, 42, 9, 0, 0, Math.PI * 2);
+    ctx.ellipse(850, 277, 35, 7, 0, 0, Math.PI * 2);
+    ctx.ellipse(780, 280, 28, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Thin drifting mist highlights
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(790, 273);
+    ctx.lineTo(825, 271);
+    ctx.moveTo(840, 280);
+    ctx.lineTo(870, 278);
+    ctx.stroke();
+
+    // Rocks around the distant waterfall
+    ctx.fillStyle = "#718d87";
+
+    ctx.beginPath();
+    ctx.ellipse(790, 269, 9, 5, -0.2, 0, Math.PI * 2);
+    ctx.ellipse(858, 267, 11, 6, 0.2, 0, Math.PI * 2);
+    ctx.ellipse(875, 281, 7, 4, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Lighter rock surfaces
+    ctx.fillStyle = "#a8bbb0";
+
+    ctx.beginPath();
+    ctx.ellipse(788, 267, 5, 2, -0.2, 0, Math.PI * 2);
+    ctx.ellipse(856, 265, 6, 2, 0.2, 0, Math.PI * 2);
+    ctx.fill();
+        
+    // Soft distant mountain mist
+    const mountainMist = ctx.createLinearGradient(0, 165, 0, 285);
+    mountainMist.addColorStop(0, "rgba(235, 247, 245, 0)");
+    mountainMist.addColorStop(0.5, "rgba(235, 247, 245, 0.22)");
+    mountainMist.addColorStop(1, "rgba(235, 247, 245, 0)");
+    ctx.fillStyle = mountainMist;
+    ctx.fillRect(0, 165, WIDTH, 120); 
+
+    // Gentle drifting snow particles
+    for (let i = 0; i < 18; i++) {
+        const snowX = (i * 97 + distance * 0.08) % WIDTH;
+        const snowY = 125 + (i * 37) % 105;
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+        ctx.beginPath();
+        ctx.arc(snowX, snowY, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    
     drawRidge(269, "#a8c7b1", 0.045, 1.4, 33);
     drawRidge(302, "#789f83", 0.085, 2.1, 27);
     drawRidge(340, "#527f61", 0.14, 0.6, 22);
+    
+    // Winding dirt path from the farmhouse
+    ctx.lineCap = "round";
 
+    // Dark path edges
+    ctx.strokeStyle = "#9b7954";
+    ctx.lineWidth = 13;
+    ctx.beginPath();
+    ctx.moveTo(710, 273);
+    ctx.bezierCurveTo(730, 285, 690, 300, 710, 315);
+    ctx.bezierCurveTo(725, 325, 690, 335, 680, 350);
+    ctx.stroke();
+
+    // Warm dirt path surface
+    ctx.strokeStyle = "#c6a174";
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.moveTo(710, 273);
+    ctx.bezierCurveTo(730, 285, 690, 300, 710, 315);
+    ctx.bezierCurveTo(725, 325, 690, 335, 680, 350);
+    ctx.stroke();
+
+    // Small rocks beside the dirt path
+    ctx.fillStyle = "#8c9188";
+
+    ctx.beginPath();
+    ctx.ellipse(696, 302, 6, 3, -0.3, 0, Math.PI * 2);
+    ctx.ellipse(720, 326, 5, 3, 0.2, 0, Math.PI * 2);
+    ctx.ellipse(669, 340, 7, 4, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Grass patches along the path
+    ctx.strokeStyle = "#477b4d";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+
+    ctx.moveTo(686, 309);
+    ctx.lineTo(682, 302);
+    ctx.moveTo(686, 309);
+    ctx.lineTo(690, 301);
+
+    ctx.moveTo(732, 316);
+    ctx.lineTo(728, 308);
+    ctx.moveTo(732, 316);
+    ctx.lineTo(737, 309);
+
+    ctx.moveTo(660, 347);
+    ctx.lineTo(656, 339);
+    ctx.moveTo(660, 347);
+    ctx.lineTo(665, 340);
+
+    ctx.stroke();
+    
+    // Soft shadow beneath the farmhouse
+    ctx.fillStyle = "rgba(35, 65, 43, 0.22)";
+    ctx.beginPath();
+    ctx.ellipse(712, 278, 38, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Soft shadows beneath the fence
+    ctx.fillStyle = "rgba(35, 65, 43, 0.18)";
+    ctx.beginPath();
+    ctx.ellipse(760, 280, 22, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Distant hillside farmhouse
+    ctx.fillStyle = "#e8d6ad";
+    ctx.fillRect(690, 244, 42, 30);
+
+    // Red farmhouse roof
+    ctx.fillStyle = "#a94f3f";
+    ctx.beginPath();
+    ctx.moveTo(684, 246);
+    ctx.lineTo(711, 224);
+    ctx.lineTo(738, 246);
+    ctx.closePath();
+    ctx.fill();
+
+    // Chimney
+    ctx.fillStyle = "#805448";
+    ctx.fillRect(720, 229, 6, 13);
+
+    // Door
+    ctx.fillStyle = "#76513b";
+    ctx.fillRect(707, 256, 10, 18);
+
+    // Windows
+    ctx.fillStyle = "#a9dce2";
+    ctx.fillRect(695, 252, 8, 8);
+    ctx.fillRect(720, 252, 8, 8);
+
+    // Window frames
+    ctx.strokeStyle = "#f8f0d9";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(695, 252, 8, 8);
+    ctx.strokeRect(720, 252, 8, 8);
+
+    // Wooden fence beside the farmhouse
+    ctx.strokeStyle = "#79583d";
+    ctx.lineWidth = 3;
+
+    // Fence posts
+    ctx.beginPath();
+    ctx.moveTo(745, 258);
+    ctx.lineTo(745, 278);
+    ctx.moveTo(760, 255);
+    ctx.lineTo(760, 278);
+    ctx.moveTo(775, 257);
+    ctx.lineTo(775, 278);
+    ctx.stroke();
+
+    // Horizontal fence rails
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(745, 264);
+    ctx.lineTo(775, 264);
+    ctx.moveTo(745, 273);
+    ctx.lineTo(775, 273);
+    ctx.stroke();
+    
     function drawPine(x, y, scale, color) {
         ctx.save();
         ctx.translate(x, y);
@@ -406,6 +819,12 @@ function drawBackground() {
         }
         ctx.restore();
     }
+
+    // Pine trees surrounding the distant farmhouse
+    drawPine(665, 278, 0.75, "#315f4c");
+    drawPine(795, 282, 0.85, "#3e7054");
+    drawPine(820, 290, 0.65, "#315f4c");
+    
     const treeOffset = distance * 0.14;
     for (let i = -1; i < 17; i++) {
         const worldX = i * 78 + Math.floor(treeOffset / 78) * 78;
@@ -752,6 +1171,56 @@ function drawCoins() {
     }
 }
 
+function drawObstacles() {
+    const cameraX = distance - car.screenX;
+
+    const firstRock = Math.floor(cameraX / 950) - 1;
+    const lastRock = Math.floor((cameraX + WIDTH) / 950) + 1;
+
+    for (let i = firstRock; i <= lastRock; i++) {
+        if (i < 0) {
+            continue;
+        }
+
+        const baseX = i * 950 + 750;
+        const worldX = baseX + Math.sin(gameTime * 1.4 + i) * 65;
+        const screenX = worldX - cameraX;
+        const rockY = terrainHeight(worldX) - 17;
+        const rotation = gameTime * 1.8 + i;
+
+        ctx.save();
+        ctx.translate(screenX, rockY);
+        ctx.rotate(rotation);
+
+        ctx.fillStyle = "#777b70";
+        ctx.beginPath();
+        ctx.moveTo(-19, -8);
+        ctx.lineTo(-11, -19);
+        ctx.lineTo(5, -21);
+        ctx.lineTo(19, -8);
+        ctx.lineTo(16, 11);
+        ctx.lineTo(-4, 19);
+        ctx.lineTo(-19, 8);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#a5a99a";
+        ctx.beginPath();
+        ctx.moveTo(-11, -15);
+        ctx.lineTo(5, -18);
+        ctx.lineTo(11, -7);
+        ctx.lineTo(-3, -3);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "#55594f";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.restore();
+    }
+}
+
 function drawFuelPickups() {
     const cameraX = distance - car.screenX;
 
@@ -924,12 +1393,14 @@ function drawHUD() {
 function drawGame() {
     drawBackground();
     drawTerrain();
+    drawObstacles();
     drawCoins();
     drawFuelPickups();
     drawFuelEffects();
     drawCar();
     drawHUD();
 }
+
 function finishGame(reason) {
     if (!running) {
         return;
@@ -972,7 +1443,7 @@ function gameLoop(timestamp) {
     gameTime += deltaTime;
 
     updateCar(deltaTime);
-    updateFuelEffects(deltaTime);
+    updateFuelEffects(deltaTime);    
     drawGame();
 
     requestAnimationFrame(gameLoop);
