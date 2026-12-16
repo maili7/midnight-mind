@@ -37,6 +37,7 @@ let lastTime = 0;
 let gameTime = 0;
 
 let distance = 0;
+let furthestDistance = 0;
 let bestDistance = Number(localStorage.getItem("midnightBest_greenHills")) || 0;
 let speed = 0;
 let coins = Number(localStorage.getItem("midnightCoins")) || 0;
