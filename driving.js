@@ -93,28 +93,40 @@ const collectedFuel = new Set();
 const fuelEffects = [];
 
 function terrainHeight(worldX) {
+    const difficulty = 1 + Math.min(
+        Math.max(worldX, 0) / 1000,
+        1.5
+    ) * 0.8;
+
     const rollingHills =
-        Math.sin(worldX * 0.0025) * 55 +
-        Math.sin(worldX * 0.006) * 28;
+        Math.sin(worldX * 0.0025) * 65 +
+        Math.sin(worldX * 0.006) * 35;
 
     const largeHills =
-        Math.sin(worldX * 0.0009 + 1.5) * 75;
+        Math.sin(worldX * 0.0009 + 1.5) * 90;
 
     const steepHills =
-        Math.sin(worldX * 0.004 + 2) * 35;
+        Math.sin(worldX * 0.004 + 2) * 55;
+
+    const unpredictableHills =
+        Math.sin(worldX * 0.011) * 22 +
+        Math.sin(worldX * 0.019 + 2) * 16;
 
     const cliffWaves =
         Math.pow(
             Math.max(0, Math.sin(worldX * 0.0018 + 1)),
             5
-        ) * 65;
+        ) * 90;
 
     return (
         395 +
-        rollingHills +
-        largeHills +
-        steepHills +
-        cliffWaves
+        (
+            rollingHills +
+            largeHills +
+            steepHills +
+            unpredictableHills +
+            cliffWaves
+        ) * difficulty
     );
 }
 
@@ -133,21 +145,23 @@ function terrainSlope(worldX) {
 }
 
 function updateCar(deltaTime) {
-    if (accelerating) {
+    const throttleInput = Number(accelerating) - Number(braking);
+
+    if (throttleInput > 0) {
         speed += ACCELERATION * deltaTime;
-    }
-
-    if (braking) {
+    } else if (throttleInput < 0) {
         speed -= BRAKE_POWER * deltaTime;
+    } else {
+        speed = Math.sign(speed) *
+            Math.max(0, Math.abs(speed) - FRICTION * deltaTime);
     }
 
-    if (!accelerating && !braking) {
-        speed -= FRICTION * deltaTime;
-    }
+    speed = Math.max(
+        -MAX_REVERSE_SPEED,
+        Math.min(MAX_SPEED, speed)
+    );
 
-    speed = Math.max(0, Math.min(MAX_SPEED, speed));
-
-    if (speed > 0) {
+    if (Math.abs(speed) > 0) {
         fuel -= FUEL_CONSUMPTION * deltaTime;
         fuel = Math.max(0, fuel);
     }
@@ -158,11 +172,16 @@ function updateCar(deltaTime) {
         return;
     }
 
-    const previousDistance = distance;
-    distance += speed * deltaTime;
+    distance = Math.max(0, distance + speed * deltaTime);
 
-    if (Math.floor(distance) > bestDistance) {
-        bestDistance = Math.floor(distance);
+    if (distance === 0 && speed < 0) {
+        speed = 0;
+    }
+
+    furthestDistance = Math.max(furthestDistance, distance);
+
+    if (Math.floor(furthestDistance) > bestDistance) {
+        bestDistance = Math.floor(furthestDistance);
 
         localStorage.setItem(
             "midnightBest_greenHills",
@@ -175,17 +194,18 @@ function updateCar(deltaTime) {
 
     car.previousSlope = slope;
 
-    if (car.grounded && speed > 0) {
-        const downhillSlope = Math.max(0, -slope);
+    if (car.grounded && speed !== 0) {
+        const direction = Math.sign(speed);
+        const downhillSlope = Math.max(0, -slope * direction);
 
         const terrainLift = Math.max(
             0,
-            -slopeChange
+            -slopeChange * direction
         );
 
         const launchStrength =
-            downhillSlope * speed * 1.8 +
-            terrainLift * speed * 2.5;
+            downhillSlope * Math.abs(speed) * 1.8 +
+            terrainLift * Math.abs(speed) * 2.5;
 
         if (
             downhillSlope > 0.12 &&
@@ -193,7 +213,7 @@ function updateCar(deltaTime) {
         ) {
             car.verticalVelocity = Math.min(
                 JUMP_FORCE,
-                Math.max(420, launchStrength)
+                launchStrength
             );
 
             car.grounded = false;
@@ -210,7 +230,7 @@ function updateCar(deltaTime) {
             Number(braking) - Number(accelerating);
 
         const speedFactor =
-            0.25 + 0.75 * Math.min(speed / MAX_SPEED, 1);
+            0.25 + 0.75 * Math.min(Math.abs(speed) / MAX_SPEED, 1);
 
         if (rotationInput !== 0) {
             car.angularVelocity +=
@@ -244,10 +264,27 @@ function updateCar(deltaTime) {
 
         car.airborneRotationAngle +=
             car.angularVelocity * deltaTime;
+
         car.angle = car.airborneRotationAngle;
 
         if (car.verticalOffset <= 0) {
             car.verticalOffset = 0;
+
+            const landingAngle = Math.atan2(
+                Math.sin(car.angle - Math.atan(slope)),
+                Math.cos(car.angle - Math.atan(slope))
+            );
+
+            const landingAngleTolerance = Math.max(
+                0.25,
+                MAX_LANDING_ANGLE - distance * 0.0003
+            );
+
+            if (Math.abs(landingAngle) > landingAngleTolerance) {
+                finishGame("You crashed on landing!");
+                return;
+            }
+
             car.grounded = true;
 
             car.landingBounce = Math.min(
@@ -269,11 +306,10 @@ function updateCar(deltaTime) {
     if (car.grounded) {
         car.suspension =
             Math.sin(distance * 0.035) *
-            Math.min(speed / MAX_SPEED, 1) * 3 -
+            Math.min(Math.abs(speed) / MAX_SPEED, 1) * 3 -
             car.landingBounce;
     }
 }
-
 function updateFuelEffects(deltaTime) {
     for (const effect of fuelEffects) {
         effect.age += deltaTime;
