@@ -30,6 +30,8 @@ const WIDTH = 960;
 const HEIGHT = 540;
 const backgroundImage = new Image();
 backgroundImage.src = "images/green-hills-background.png";
+const carImage = new Image();
+carImage.src = "images/red-car.png";
 
 canvas.width = WIDTH;
 canvas.height = HEIGHT;
@@ -454,6 +456,7 @@ function drawTerrain() {
 
 
 
+
 function drawCar() {
     const groundY = terrainHeight(distance + 25);
     const carY = groundY - 41 + car.suspension - car.verticalOffset;
@@ -462,197 +465,23 @@ function drawCar() {
     ctx.translate(car.screenX, carY);
     ctx.rotate(car.angle);
 
+    // Shadow beneath the car.
     ctx.fillStyle = "rgba(31, 48, 34, 0.3)";
     ctx.beginPath();
     ctx.ellipse(0, 28, 62, 9, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    const wheelPositions = [-34, 37];
-    wheelPositions.forEach(x => {
-        ctx.fillStyle = "#252b2c";
-        ctx.beginPath();
-        ctx.arc(x, 14, 16, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#11191b";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.save();
-        ctx.translate(x, 14);
-        ctx.rotate(distance * 0.08);
-        ctx.strokeStyle = "#89918b";
-        ctx.lineWidth = 2;
-        for (let i = 0; i < 4; i++) {
-            ctx.rotate(Math.PI / 4);
-            ctx.beginPath();
-            ctx.moveTo(0, -11);
-            ctx.lineTo(0, -15);
-            ctx.stroke();
-        }
-        ctx.fillStyle = "#d6bd78";
-        ctx.beginPath();
-        ctx.arc(0, 0, 5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#fff0bf";
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        ctx.restore();
-    });
+    // Draw the red car image.
+    if (carImage.complete && carImage.naturalWidth > 0) {
+        ctx.drawImage(
+            carImage,
+            -65,
+            -65,
+            130,
+            90
+        );
+    }
 
-    ctx.fillStyle = "#873f32";
-    ctx.beginPath();
-    ctx.roundRect(-24, -41, 36, 39, 8);
-    ctx.fill();
-    ctx.fillStyle = "#b95336";
-    ctx.beginPath();
-    ctx.roundRect(-20, -40, 30, 34, 8);
-    ctx.fill();
-    ctx.fillStyle = "#d36e49";
-    ctx.beginPath();
-    ctx.moveTo(-16, -37);
-    ctx.lineTo(-4, -39);
-    ctx.lineTo(-4, -9);
-    ctx.lineTo(-17, -11);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = "#397d69";
-    ctx.beginPath();
-    ctx.roundRect(-15, -52, 28, 27, 9);
-    ctx.fill();
-    ctx.fillStyle = "#5ba48a";
-    ctx.beginPath();
-    ctx.moveTo(-12, -48);
-    ctx.lineTo(2, -51);
-    ctx.lineTo(2, -27);
-    ctx.lineTo(-13, -28);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = "#d99b6e";
-    ctx.lineWidth = 7;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(7, -41);
-    ctx.lineTo(24, -28);
-    ctx.stroke();
-    ctx.fillStyle = "#e7b080";
-    ctx.beginPath();
-    ctx.arc(24, -28, 4, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#d99562";
-    ctx.beginPath();
-    ctx.arc(-2, -60, 14, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#f4c18d";
-    ctx.beginPath();
-    ctx.ellipse(7, -59, 7, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#332b27";
-    ctx.beginPath();
-    ctx.arc(10, -60, 1.8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#a95948";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(8, -54, 4, 0.2, 1.4);
-    ctx.stroke();
-
-    ctx.fillStyle = "#dc4d3e";
-    ctx.beginPath();
-    ctx.arc(-2, -63, 17, Math.PI, Math.PI * 2);
-    ctx.lineTo(15, -59);
-    ctx.quadraticCurveTo(13, -76, -2, -80);
-    ctx.quadraticCurveTo(-18, -76, -19, -59);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#f47455";
-    ctx.beginPath();
-    ctx.ellipse(-7, -73, 7, 3, -0.35, Math.PI, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#f4d36d";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(-2, -78);
-    ctx.lineTo(-2, -66);
-    ctx.stroke();
-
-    ctx.strokeStyle = "#242b2a";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(25, -29, 9, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = "#626a62";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(25, -29, 6, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = "#242b2a";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(25, -29);
-    ctx.lineTo(25, -22);
-    ctx.stroke();
-
-    ctx.fillStyle = "#d99b6e";
-    ctx.beginPath();
-    ctx.arc(25, -29, 3, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#9e6026";
-    ctx.beginPath();
-    ctx.moveTo(-56, 8);
-    ctx.lineTo(-49, -10);
-    ctx.lineTo(-22, -17);
-    ctx.lineTo(20, -15);
-    ctx.lineTo(49, -10);
-    ctx.lineTo(58, 4);
-    ctx.lineTo(49, 13);
-    ctx.lineTo(-48, 13);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#f4bf3e";
-    ctx.beginPath();
-    ctx.moveTo(-51, 5);
-    ctx.lineTo(-45, -9);
-    ctx.lineTo(-20, -14);
-    ctx.lineTo(18, -12);
-    ctx.lineTo(43, -8);
-    ctx.lineTo(51, 3);
-    ctx.lineTo(43, 9);
-    ctx.lineTo(-44, 9);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#ffe17b";
-    ctx.beginPath();
-    ctx.moveTo(-18, -12);
-    ctx.lineTo(17, -10);
-    ctx.lineTo(12, -4);
-    ctx.lineTo(-22, -5);
-    ctx.fill();
-    ctx.fillStyle = "#42a99a";
-    ctx.beginPath();
-    ctx.roundRect(-18, -4, 34, 9, 2);
-    ctx.fill();
-    ctx.fillStyle = "#fff8dc";
-    ctx.font = "bold 10px Arial";
-    ctx.textAlign = "center";
-    ctx.fillText("7", -2, 3);
-    ctx.fillStyle = "#fff1ad";
-    ctx.beginPath();
-    ctx.ellipse(49, -5, 5, 3, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#ef684f";
-    ctx.beginPath();
-    ctx.roundRect(42, -1, 19, 8, 4);
-    ctx.roundRect(-59, 2, 13, 7, 3);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(118, 68, 34, 0.65)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(-41, 10);
-    ctx.lineTo(39, 10);
-    ctx.stroke();
     ctx.restore();
 }
 
