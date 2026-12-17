@@ -781,9 +781,9 @@ function drawHUD() {
     coinDisplay.textContent = coins;
 }
 
+
 function drawGame() {
     drawBackground();
-    drawTerrain();
     drawObstacles();
     drawCoins();
     drawFuelPickups();
@@ -791,6 +791,7 @@ function drawGame() {
     drawCar();
     drawHUD();
 }
+
 
 function finishGame(reason) {
     if (!running) {
