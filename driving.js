@@ -5,7 +5,6 @@ const distanceDisplay = document.getElementById("distanceDisplay");
 const bestDistanceDisplay = document.getElementById("bestDistanceDisplay");
 const speedDisplay = document.getElementById("speedDisplay");
 const fuelDisplay = document.getElementById("fuelDisplay");
-const coinDisplay = document.getElementById("coinDisplay");
 
 const gameOverlay = document.getElementById("gameOverlay");
 const overlayTitle = document.getElementById("overlayTitle");
@@ -22,9 +21,6 @@ const resultCoins = document.getElementById("resultCoins");
 const resultScore = document.getElementById("resultScore");
 const resultBest = document.getElementById("resultBest");
 const resultTotalCoins = document.getElementById("resultTotalCoins");
-
-const accelerateButton = document.getElementById("accelerateButton");
-const brakeButton = document.getElementById("brakeButton");
 
 const WIDTH = 960;
 const HEIGHT = 540;
@@ -53,6 +49,14 @@ const FUEL_CONSUMPTION = 2.5;
 
 let accelerating = false;
 let braking = false;
+let nitroActive = false;
+
+let nitro = 100;
+const MAX_NITRO = 100;
+const NITRO_CONSUMPTION = 35;
+const NITRO_RECHARGE = 8;
+
+const NITRO_SPEED_MULTIPLIER = 1.6;
 
 const car = {
     screenX: 270,
@@ -151,11 +155,24 @@ function terrainSlope(worldX) {
     return difference / (sampleDistance * 2) + localVariation;
 }
 
+
 function updateCar(deltaTime) {
     const throttleInput = Number(accelerating) - Number(braking);
 
+    const boosting =
+        nitroActive &&
+        nitro > 0 &&
+        accelerating;
+
     if (throttleInput > 0) {
-        speed += ACCELERATION * deltaTime;
+        const accelerationMultiplier = boosting
+            ? NITRO_SPEED_MULTIPLIER
+            : 1;
+
+        speed +=
+            ACCELERATION *
+            accelerationMultiplier *
+            deltaTime;
     } else if (throttleInput < 0) {
         speed -= BRAKE_POWER * deltaTime;
     } else {
@@ -163,9 +180,21 @@ function updateCar(deltaTime) {
             Math.max(0, Math.abs(speed) - FRICTION * deltaTime);
     }
 
+    if (boosting) {
+        nitro -= NITRO_CONSUMPTION * deltaTime;
+        nitro = Math.max(0, nitro);
+    } else {
+        nitro += NITRO_RECHARGE * deltaTime;
+        nitro = Math.min(MAX_NITRO, nitro);
+    }
+
+    const speedLimit = boosting
+        ? MAX_SPEED * NITRO_SPEED_MULTIPLIER
+        : MAX_SPEED;
+
     speed = Math.max(
         -MAX_REVERSE_SPEED,
-        Math.min(MAX_SPEED, speed)
+        Math.min(speedLimit, speed)
     );
 
     if (Math.abs(speed) > 0) {
@@ -823,6 +852,8 @@ function startGame() {
     sessionCoins = 0;
     sessionStartingBest = bestDistance;
     fuel = MAX_FUEL;
+    nitro = MAX_NITRO;
+    nitroActive = false;
 
     car.angle = 0;
     car.angularVelocity = 0;
@@ -851,6 +882,7 @@ function startGame() {
     drawGame();
     requestAnimationFrame(gameLoop);
 }
+    
 function setControl(control, pressed) {
     if (control === "accelerate") {
         accelerating = pressed;
@@ -858,6 +890,10 @@ function setControl(control, pressed) {
 
     if (control === "brake") {
         braking = pressed;
+    }
+
+    if (control === "nitro") {
+        nitroActive = pressed;
     }
 }
 
@@ -889,32 +925,6 @@ window.addEventListener("keyup", event => {
     braking =
         keys["arrowleft"] || keys["a"] || keys[" "];
 });
-
-function connectTouchButton(button, control) {
-    button.addEventListener("pointerdown", event => {
-        event.preventDefault();
-        setControl(control, true);
-    });
-
-    button.addEventListener("pointerup", () => {
-        setControl(control, false);
-    });
-    
-    button.addEventListener("pointerout", () => {
-        setControl(control, false);
-    });    
-
-    button.addEventListener("pointerleave", () => {
-        setControl(control, false);
-    });
-
-    button.addEventListener("pointercancel", () => {
-        setControl(control, false);
-    });
-}
-
-connectTouchButton(accelerateButton, "accelerate");
-connectTouchButton(brakeButton, "brake");
 
 window.addEventListener("blur", () => {
     accelerating = false;
