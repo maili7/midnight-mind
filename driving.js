@@ -24,6 +24,8 @@ const coinDisplay = document.getElementById("coinDisplay");
 const WIDTH = 960;
 const HEIGHT = 540;
 
+const PIXELS_PER_METRE = 10;
+
 canvas.width = WIDTH;
 canvas.height = HEIGHT;
 
@@ -66,25 +68,35 @@ let nitro = 100;
 const MAX_NITRO = 100;
 const NITRO_CONSUMPTION = 35;
 const NITRO_RECHARGE = 8;
-const NITRO_SPEED_MULTIPLIER = 1.6;
 
-const MAX_SPEED = 850;
-const MAX_REVERSE_SPEED = 320;
-const ACCELERATION = 420;
-const BRAKE_POWER = 850;
-const FRICTION = 85;
+// CAR PHYSICS — SI UNITS (metres, seconds, kilograms)
 
-const GRAVITY = 950;
-const JUMP_FORCE = 700;
-const LANDING_BOUNCE = 0.28;
-const SUSPENSION_DAMPING = 9;
+const CAR_MASS = 650;
+const CAR_MOMENT_OF_INERTIA = 1500;
 
-const AIR_ROTATION_ACCELERATION = 12;
-const AIR_ROTATION_DAMPING = 0.8;
-const AIR_STABILIZATION_STRENGTH = 5;
-const AIR_STABILIZATION_DAMPING = 2;
+const MAX_SPEED = 42;
+const MAX_REVERSE_SPEED = 12;
+
+const ENGINE_FORCE = 5200;
+const BRAKE_FORCE = 8500;
+const ROLLING_RESISTANCE = 180;
+const AIR_DRAG = 0.42;
+
+const GRAVITY = 9.81;
+
+// Suspension
+const SUSPENSION_STIFFNESS = 18000;
+const SUSPENSION_DAMPING = 2400;
+
+// Airborne rotation
+const AIR_TORQUE = 1800;
 const MAX_AIR_ROTATION_SPEED = 7;
+
+// Landing
 const MAX_LANDING_ANGLE = 0.75;
+
+// Nitro
+const NITRO_SPEED_MULTIPLIER = 1.6;
 
 let accelerating = false;
 let braking = false;
@@ -178,10 +190,16 @@ function terrainSlope(x) {
 }
 
 function trackPosition() {
-    return Math.min(
-        WIDTH - 95,
-        190 + distance * 0.46
+    const START_X = 190;
+    const END_X = WIDTH - 95;
+    const ROAD_LENGTH = 3000;
+
+    const progress = Math.min(
+        distance / ROAD_LENGTH,
+        1
     );
+
+    return START_X + (END_X - START_X) * progress;
 }
 
 function updateCar(deltaTime) {
@@ -193,23 +211,59 @@ function updateCar(deltaTime) {
         nitro > 0 &&
         accelerating;
 
-    if (throttleInput > 0) {
-        const multiplier = boosting
-            ? NITRO_SPEED_MULTIPLIER
-            : 1;
+    // Convert the car's speed into metres per second.
+    const speedMS = speed;
 
-        speed +=
-            ACCELERATION *
-            multiplier *
-            deltaTime;
+    // Engine force and braking force.
+    let acceleration = 0;
+
+    if (throttleInput > 0) {
+        acceleration =
+            (ENGINE_FORCE / CAR_MASS) *
+            (boosting ? NITRO_SPEED_MULTIPLIER : 1);
     } else if (throttleInput < 0) {
-        speed -= BRAKE_POWER * deltaTime;
-    } else {
-        speed = Math.sign(speed) *
-            Math.max(
-                0,
-                Math.abs(speed) - FRICTION * deltaTime
-            );
+        acceleration =
+            -Math.sign(speedMS || 1) *
+            (BRAKE_FORCE / CAR_MASS);
+    } else if (Math.abs(speedMS) > 0.01) {
+        acceleration =
+            -Math.sign(speedMS) *
+            (ROLLING_RESISTANCE / CAR_MASS);
+    }
+
+    // Air resistance increases with the square of speed.
+    acceleration -=
+        (AIR_DRAG / CAR_MASS) *
+        speedMS *
+        Math.abs(speedMS);
+
+    // Apply the slope's gravitational force.
+    const slope = terrainSlope(car.x);
+    const slopeAngle = Math.atan(slope);
+
+    if (car.grounded) {
+        acceleration -= GRAVITY * Math.sin(slopeAngle);
+    }
+
+    // Integrate acceleration into velocity.
+    speed += acceleration * deltaTime;
+
+    const speedLimit = boosting
+        ? MAX_SPEED * NITRO_SPEED_MULTIPLIER
+        : MAX_SPEED;
+
+    speed = Math.max(
+        -MAX_REVERSE_SPEED,
+        Math.min(speedLimit, speed)
+    );
+
+    // Prevent braking from pushing the car through zero
+    // into reverse unless reverse is deliberately selected.
+    if (
+        throttleInput < 0 &&
+        Math.abs(speed) < 0.15
+    ) {
+        speed = 0;
     }
 
     if (boosting) {
@@ -224,16 +278,8 @@ function updateCar(deltaTime) {
         );
     }
 
-    const speedLimit = boosting
-        ? MAX_SPEED * NITRO_SPEED_MULTIPLIER
-        : MAX_SPEED;
-
-    speed = Math.max(
-        -MAX_REVERSE_SPEED,
-        Math.min(speedLimit, speed)
-    );
-
-    if (Math.abs(speed) > 0) {
+    // Fuel consumption.
+    if (Math.abs(speed) > 0.1) {
         fuel = Math.max(
             0,
             fuel - FUEL_CONSUMPTION * deltaTime
@@ -246,11 +292,12 @@ function updateCar(deltaTime) {
         return;
     }
 
+    // Convert metres travelled into the existing road's pixels.
     distance = Math.max(
         0,
         distance + speed * deltaTime
     );
-
+    
     furthestDistance = Math.max(
         furthestDistance,
         distance
@@ -267,79 +314,50 @@ function updateCar(deltaTime) {
 
     car.x = trackPosition();
 
-    const slope = terrainSlope(car.x);
-    const slopeChange = slope - car.previousSlope;
+    const currentSlope = terrainSlope(car.x);
+    const slopeChange = currentSlope - car.previousSlope;
 
-    car.previousSlope = slope;
+    car.previousSlope = currentSlope;
 
-    if (car.grounded && speed !== 0) {
-        const direction = Math.sign(speed);
+    // Launch from the road when the wheels lose contact.
+    if (car.grounded && speed > 0) {
+        const downhillSlope = Math.max(0, -currentSlope);
 
-        const downhillSlope = Math.max(
-            0,
-            -slope * direction
-        );
+        const terrainLift = Math.max(0, -slopeChange);
 
-        const terrainLift = Math.max(
-            0,
-            -slopeChange * direction
-        );
+        const launchSpeed =
+            downhillSlope * speed * 0.8 +
+            terrainLift * speed * 1.2;
 
-        const launchStrength =
-            downhillSlope * Math.abs(speed) * 1.8 +
-            terrainLift * Math.abs(speed) * 2.5;
-
-        if (
-            downhillSlope > 0.12 &&
-            launchStrength > 180
-        ) {
-            car.verticalVelocity = Math.min(
-                JUMP_FORCE,
-                launchStrength
-            );
-
+        if (launchSpeed > 3) {
+            car.verticalVelocity = launchSpeed;
             car.grounded = false;
-            car.angularVelocity = 0;
             car.airborneRotationAngle = car.angle;
         }
     }
 
+    // Airborne physics.
     if (!car.grounded) {
         car.verticalVelocity -= GRAVITY * deltaTime;
-        car.verticalOffset +=
-            car.verticalVelocity * deltaTime;
 
+        car.verticalOffset +=
+            car.verticalVelocity * deltaTime * PIXELS_PER_METRE;
+
+        // Player controls apply torque to the car.
         const rotationInput =
             Number(braking) - Number(accelerating);
 
-        const speedFactor =
-            0.25 +
-            0.75 * Math.min(
-                Math.abs(speed) / MAX_SPEED,
-                1
-            );
-
         if (rotationInput !== 0) {
+            const angularAcceleration =
+                (AIR_TORQUE / CAR_MOMENT_OF_INERTIA) *
+                rotationInput;
+
             car.angularVelocity +=
-                rotationInput *
-                AIR_ROTATION_ACCELERATION *
-                speedFactor *
-                deltaTime;
-
-            car.angularVelocity *= Math.exp(
-                -AIR_ROTATION_DAMPING * deltaTime
-            );
-        } else {
-            const uprightAngle = Math.atan2(
-                Math.sin(car.airborneRotationAngle),
-                Math.cos(car.airborneRotationAngle)
-            );
-
-            car.angularVelocity += (
-                -AIR_STABILIZATION_STRENGTH * uprightAngle -
-                AIR_STABILIZATION_DAMPING * car.angularVelocity
-            ) * deltaTime;
+                angularAcceleration * deltaTime;
         }
+
+        // Angular drag.
+        car.angularVelocity *= Math.exp(-0.35 * deltaTime);
 
         car.angularVelocity = Math.max(
             -MAX_AIR_ROTATION_SPEED,
@@ -354,50 +372,67 @@ function updateCar(deltaTime) {
 
         car.angle = car.airborneRotationAngle;
 
+        // Landing.
         if (car.verticalOffset <= 0) {
             car.verticalOffset = 0;
 
             const landingAngle = Math.atan2(
-                Math.sin(car.angle - Math.atan(slope)),
-                Math.cos(car.angle - Math.atan(slope))
+                Math.sin(car.angle - Math.atan(currentSlope)),
+                Math.cos(car.angle - Math.atan(currentSlope))
             );
 
-            const tolerance = Math.max(
-                0.25,
-                MAX_LANDING_ANGLE -
-                furthestDistance * 0.0003
-            );
-
-            if (Math.abs(landingAngle) > tolerance) {
+            if (
+                Math.abs(landingAngle) >
+                MAX_LANDING_ANGLE
+            ) {
                 finishGame("You crashed on landing!");
                 return;
             }
 
             car.grounded = true;
-
-            car.landingBounce = Math.min(
-                Math.abs(car.verticalVelocity) *
-                LANDING_BOUNCE,
-                9
-            );
-
             car.verticalVelocity = 0;
+            car.angularVelocity *= 0.35;
         }
     } else {
-        car.angle = Math.atan(slope);
+        car.angle = Math.atan(currentSlope);
         car.verticalVelocity = 0;
     }
 
-    car.landingBounce *= Math.exp(
-        -SUSPENSION_DAMPING * deltaTime
-    );
-
+    // Suspension spring and damping.
     if (car.grounded) {
+        const springForce =
+            -SUSPENSION_STIFFNESS *
+            (car.suspension / PIXELS_PER_METRE);
+
+        const dampingForce =
+            -SUSPENSION_DAMPING *
+            (car.landingBounce / PIXELS_PER_METRE);
+
+        const suspensionAcceleration =
+            (springForce + dampingForce) / CAR_MASS;
+
+        car.landingBounce +=
+            suspensionAcceleration *
+            deltaTime *
+            PIXELS_PER_METRE;
+
+        car.landingBounce *= Math.exp(-3 * deltaTime);
+
         car.suspension =
             Math.sin(distance * 0.035) *
-            Math.min(Math.abs(speed) / MAX_SPEED, 1) * 3 -
+            Math.min(Math.abs(speed) / MAX_SPEED, 1) *
+            3 -
             car.landingBounce;
     }
+
+    checkPickups();
+    checkRocks();
+
+    if (distance >= 3000) {
+        finishGame("You reached the end of Green Hills!");
+    }
+}
+
 
     checkPickups();
     checkRocks();
@@ -713,7 +748,7 @@ function drawRuler() {
     const rulerWidth = rulerRight - rulerLeft;
 
     const progress = Math.min(
-        distance / 1450,
+        distance / 3000,
         1
     );
 
@@ -859,7 +894,7 @@ function drawSpeedometer() {
     ctx.textAlign = "center";
 
     ctx.fillText(
-        `${Math.floor(Math.abs(speed) * 0.18)}`,
+        `${Math.floor(Math.abs(speed) * 3.6)}`,
         centerX,
         centerY + 22
     );
@@ -885,7 +920,7 @@ function drawHUD() {
 
     if (speedDisplay) {
         speedDisplay.textContent =
-            `${Math.floor(Math.abs(speed) * 0.18)} km/h`;
+            `${Math.floor(Math.abs(speed) * 3.6)} km/h`;
     }
 
     if (fuelDisplay) {
