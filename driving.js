@@ -30,6 +30,9 @@ canvas.height = HEIGHT;
 const backgroundImage = new Image();
 backgroundImage.src = "images/green-hills-background.png";
 
+const roadImage = new Image();
+roadImage.src = "images/green-hills-road.png";
+
 const carImage = new Image();
 carImage.src = "images/red-car.png";
 
@@ -476,6 +479,8 @@ function updateFuelEffects(deltaTime) {
 }
 
 function drawBackground() {
+    ctx.clearRect(0, 0, WIDTH, HEIGHT);
+
     if (
         backgroundImage.complete &&
         backgroundImage.naturalWidth > 0
@@ -487,9 +492,19 @@ function drawBackground() {
             WIDTH,
             HEIGHT
         );
-    } else {
-        ctx.fillStyle = "#79c7ed";
-        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    }
+
+    if (
+        roadImage.complete &&
+        roadImage.naturalWidth > 0
+    ) {
+        ctx.drawImage(
+            roadImage,
+            0,
+            0,
+            WIDTH,
+            HEIGHT
+        );
     }
 }
 
