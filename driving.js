@@ -105,57 +105,60 @@ const collectedFuel = new Set();
 const fuelEffects = [];
 
 function terrainHeight(worldX) {
-    const difficulty = 1 + Math.min(
-        Math.max(worldX, 0) / 1000,
-        1.5
-    ) * 0.8;
+    // Grass surface traced from the original Green Hills image.
+    // Coordinates are scaled to the 960 × 540 game canvas.
 
-    const rollingHills =
-        Math.sin(worldX * 0.0025) * 65 +
-        Math.sin(worldX * 0.006) * 35;
+    const hillPoints = [
+        { x: 0,   y: 332 },
+        { x: 50,  y: 336 },
+        { x: 100, y: 341 },
+        { x: 150, y: 347 },
+        { x: 200, y: 350 },
+        { x: 250, y: 340 },
+        { x: 300, y: 325 },
+        { x: 350, y: 316 },
+        { x: 390, y: 313 },
+        { x: 430, y: 321 },
+        { x: 470, y: 337 },
+        { x: 510, y: 358 },
+        { x: 550, y: 378 },
+        { x: 590, y: 397 },
+        { x: 630, y: 408 },
+        { x: 680, y: 410 },
+        { x: 730, y: 410 },
+        { x: 780, y: 411 },
+        { x: 830, y: 416 },
+        { x: 880, y: 414 },
+        { x: 920, y: 407 },
+        { x: 960, y: 394 }
+    ];
 
-    const largeHills =
-        Math.sin(worldX * 0.0009 + 1.5) * 90;
+    const x = Math.max(0, Math.min(worldX, 960));
 
-    const steepHills =
-        Math.sin(worldX * 0.004 + 2) * 55;
+    for (let i = 0; i < hillPoints.length - 1; i++) {
+        const left = hillPoints[i];
+        const right = hillPoints[i + 1];
 
-    const unpredictableHills =
-        Math.sin(worldX * 0.011) * 22 +
-        Math.sin(worldX * 0.019 + 2) * 16;
+        if (x >= left.x && x <= right.x) {
+            const progress =
+                (x - left.x) / (right.x - left.x);
 
-    const cliffWaves =
-        Math.pow(
-            Math.max(0, Math.sin(worldX * 0.0018 + 1)),
-            5
-        ) * 90;
+            return left.y +
+                (right.y - left.y) * progress;
+        }
+    }
 
-    return (
-        395 +
-        (
-            rollingHills +
-            largeHills +
-            steepHills +
-            unpredictableHills +
-            cliffWaves
-        ) * difficulty
-    );
+    return hillPoints[hillPoints.length - 1].y;
 }
 
 function terrainSlope(worldX) {
-    const sampleDistance = 6;
+    const sampleDistance = 2;
 
-    const difference =
+    return (
         terrainHeight(worldX + sampleDistance) -
-        terrainHeight(worldX - sampleDistance);
-
-    const localVariation =
-        Math.sin(worldX * 0.013) * 0.08 +
-        Math.sin(worldX * 0.027 + 2) * 0.05;
-
-    return difference / (sampleDistance * 2) + localVariation;
+        terrainHeight(worldX - sampleDistance)
+    ) / (sampleDistance * 2);
 }
-
 
 function updateCar(deltaTime) {
     const throttleInput = Number(accelerating) - Number(braking);
