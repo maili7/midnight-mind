@@ -386,24 +386,52 @@ function updateFuelEffects(deltaTime) {
 }
 
 
-
 function drawBackground() {
-    // Draw the Green Hills reference image.
-    if (
-        backgroundImage.complete &&
-        backgroundImage.naturalWidth > 0
-    ) {
-        ctx.drawImage(
-            backgroundImage,
-            0,
-            0,
-            WIDTH,
-            HEIGHT
-        );
-    } else {
-        // Temporary sky while the image loads.
-        ctx.fillStyle = "#4e9fce";
-        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    const skyGradient = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+    skyGradient.addColorStop(0, "#79c7ed");
+    skyGradient.addColorStop(0.65, "#d5edcf");
+    skyGradient.addColorStop(1, "#f5e9bd");
+
+    ctx.fillStyle = skyGradient;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    // Sun
+    ctx.fillStyle = "rgba(255, 239, 166, 0.9)";
+    ctx.beginPath();
+    ctx.arc(790, 105, 48, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Distant hills
+    ctx.fillStyle = "#a7c98b";
+    ctx.beginPath();
+    ctx.moveTo(0, 330);
+
+    for (let x = 0; x <= WIDTH; x += 12) {
+        const y =
+            285 +
+            Math.sin(x * 0.006) * 30 +
+            Math.sin(x * 0.013 + 1) * 18;
+
+        ctx.lineTo(x, y);
+    }
+
+    ctx.lineTo(WIDTH, HEIGHT);
+    ctx.lineTo(0, HEIGHT);
+    ctx.closePath();
+    ctx.fill();
+
+    // Far tree line
+    ctx.fillStyle = "#6f9d69";
+
+    for (let x = 15; x < WIDTH; x += 42) {
+        const treeHeight = 22 + Math.abs(Math.sin(x * 0.08)) * 24;
+
+        ctx.beginPath();
+        ctx.moveTo(x, 310);
+        ctx.lineTo(x + 13, 310 - treeHeight);
+        ctx.lineTo(x + 26, 310);
+        ctx.closePath();
+        ctx.fill();
     }
 }
 
