@@ -254,7 +254,7 @@ function updateCar(deltaTime) {
         );
     }
 
-    const slope = terrainSlope(distance);
+    const slope = terrainSlope(distance + car.screenX);
     const slopeChange = slope - car.previousSlope;
 
     car.previousSlope = slope;
@@ -487,7 +487,7 @@ function drawTerrain() {
 
 
 function drawCar() {
-    const groundY = terrainHeight(distance);
+    const groundY = terrainHeight(distance + car.screenX);
     const carY = groundY - 41 + car.suspension - car.verticalOffset;
 
     const bodyBounce = car.grounded
