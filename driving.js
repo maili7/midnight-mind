@@ -257,7 +257,10 @@ function updateCar(deltaTime) {
 
     if (car.grounded && speed !== 0) {
         const direction = Math.sign(speed);
-        const downhillSlope = Math.max(0, -slope * direction);
+        const downhillSlope = Math.max(
+            0,
+            -slope * direction
+        );
 
         const terrainLift = Math.max(
             0,
@@ -484,8 +487,6 @@ function drawTerrain() {
 }
 
 
-
-
 function drawCar() {
     const groundY = terrainHeight(distance + 25);
     const carY = groundY - 41 + car.suspension - car.verticalOffset;
@@ -494,10 +495,23 @@ function drawCar() {
     ctx.translate(car.screenX, carY);
     ctx.rotate(car.angle);
 
-    // Shadow beneath the car.
-    ctx.fillStyle = "rgba(31, 48, 34, 0.3)";
+    // Soft shadow beneath the car.
+    const shadowScale = Math.max(
+        0.45,
+        1 - Math.abs(car.verticalOffset) / 180
+    );
+
+    ctx.fillStyle = "rgba(31, 48, 34, 0.28)";
     ctx.beginPath();
-    ctx.ellipse(0, 28, 62, 9, 0, 0, Math.PI * 2);
+    ctx.ellipse(
+        0,
+        28 + car.verticalOffset * 0.12,
+        62 * shadowScale,
+        9 * shadowScale,
+        0,
+        0,
+        Math.PI * 2
+    );
     ctx.fill();
 
     // Draw the red car image.
