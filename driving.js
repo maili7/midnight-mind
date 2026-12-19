@@ -5,6 +5,7 @@ const distanceDisplay = document.getElementById("distanceDisplay");
 const bestDistanceDisplay = document.getElementById("bestDistanceDisplay");
 const speedDisplay = document.getElementById("speedDisplay");
 const fuelDisplay = document.getElementById("fuelDisplay");
+const coinDisplay = document.getElementById("coinDisplay");
 
 const gameOverlay = document.getElementById("gameOverlay");
 const overlayTitle = document.getElementById("overlayTitle");
@@ -70,7 +71,7 @@ const car = {
     verticalVelocity: 0,
     verticalOffset: 0,
     landingBounce: 0,
-    previousSlope: terrainSlope(distance + 25)
+    previousSlope: terrainSlope(distance)
 };
 
 const MAX_SPEED = 850;
@@ -250,7 +251,7 @@ function updateCar(deltaTime) {
         );
     }
 
-    const slope = terrainSlope(distance + 25);
+    const slope = terrainSlope(distance);
     const slopeChange = slope - car.previousSlope;
 
     car.previousSlope = slope;
@@ -259,7 +260,7 @@ function updateCar(deltaTime) {
         const direction = Math.sign(speed);
         const downhillSlope = Math.max(
             0,
-            -slope * direction
+            slope * direction
         );
 
         const terrainLift = Math.max(
@@ -517,7 +518,7 @@ function drawTerrain() {
 
 
 function drawCar() {
-    const groundY = terrainHeight(distance + 25);
+    const groundY = terrainHeight(distance);
     const carY = groundY - 41 + car.suspension - car.verticalOffset;
 
     const bodyBounce = car.grounded
@@ -982,10 +983,12 @@ startButton.addEventListener("click", startGame);
 playAgainButton.addEventListener("click", startGame);
 
 window.addEventListener("keydown", event => {
-    keys[event.key.toLowerCase()] = true;
+    const key = event.key.toLowerCase();
+
+    keys[key] = true;
 
     if (
-        ["arrowright", "arrowleft", " "].includes(event.key.toLowerCase())
+        ["arrowright", "arrowleft", " "].includes(key)
     ) {
         event.preventDefault();
     }
@@ -995,6 +998,35 @@ window.addEventListener("keydown", event => {
 
     braking =
         keys["arrowleft"] || keys["a"] || keys[" "];
+
+    nitroActive = keys["shift"];
+});
+
+window.addEventListener("keyup", event => {
+    const key = event.key.toLowerCase();
+
+    keys[key] = false;
+
+    accelerating =
+        keys["arrowright"] || keys["d"];
+
+    braking =
+        keys["arrowleft"] || keys["a"] || keys[" "];
+
+    nitroActive = keys["shift"];
+});
+
+window.addEventListener("blur", () => {
+    accelerating = false;
+    braking = false;
+    nitroActive = false;
+
+    keys["arrowright"] = false;
+    keys["arrowleft"] = false;
+    keys["d"] = false;
+    keys["a"] = false;
+    keys[" "] = false;
+    keys["shift"] = false;
 });
 
 window.addEventListener("keyup", event => {
