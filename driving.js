@@ -947,6 +947,37 @@ function setControl(control, pressed) {
     }
 }
 
+const accelerateControl = document.getElementById("accelerateControl");
+const brakeControl = document.getElementById("brakeControl");
+const nitroControl = document.getElementById("nitroControl");
+
+function connectDriveControl(button, control) {
+    if (!button) {
+        return;
+    }
+
+    button.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        button.setPointerCapture(event.pointerId);
+        setControl(control, true);
+    });
+
+    const releaseControl = event => {
+        event.preventDefault();
+        setControl(control, false);
+    };
+
+    button.addEventListener("pointerup", releaseControl);
+    button.addEventListener("pointercancel", releaseControl);
+    button.addEventListener("lostpointercapture", () => {
+        setControl(control, false);
+    });
+}
+
+connectDriveControl(accelerateControl, "accelerate");
+connectDriveControl(brakeControl, "brake");
+connectDriveControl(nitroControl, "nitro");
+
 startButton.addEventListener("click", startGame);
 playAgainButton.addEventListener("click", startGame);
 
