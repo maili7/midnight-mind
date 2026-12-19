@@ -478,22 +478,11 @@ function updateFuelEffects(deltaTime) {
     }
 }
 
+
 function drawBackground() {
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
 
-    if (
-        backgroundImage.complete &&
-        backgroundImage.naturalWidth > 0
-    ) {
-        ctx.drawImage(
-            backgroundImage,
-            0,
-            0,
-            WIDTH,
-            HEIGHT
-        );
-    }
-
+    // Draw the road and soil first.
     if (
         roadImage.complete &&
         roadImage.naturalWidth > 0
@@ -506,7 +495,45 @@ function drawBackground() {
             HEIGHT
         );
     }
+
+    // Draw scenery only above the grassy road edge.
+    if (
+        backgroundImage.complete &&
+        backgroundImage.naturalWidth > 0
+    ) {
+        ctx.save();
+
+        ctx.beginPath();
+
+        ctx.moveTo(0, 0);
+        ctx.lineTo(WIDTH, 0);
+
+        // Follow the uneven top edge of the road.
+        ctx.lineTo(960, 337);
+        ctx.lineTo(840, 348);
+        ctx.lineTo(720, 390);
+        ctx.lineTo(600, 405);
+        ctx.lineTo(480, 375);
+        ctx.lineTo(360, 355);
+        ctx.lineTo(240, 370);
+        ctx.lineTo(120, 360);
+        ctx.lineTo(0, 345);
+
+        ctx.closePath();
+        ctx.clip();
+
+        ctx.drawImage(
+            backgroundImage,
+            0,
+            0,
+            WIDTH,
+            HEIGHT
+        );
+
+        ctx.restore();
+    }
 }
+
 
 function drawCar() {
     const groundY = terrainHeight(car.x);
