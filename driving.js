@@ -487,12 +487,17 @@ function drawTerrain() {
 }
 
 
+
 function drawCar() {
     const groundY = terrainHeight(distance + 25);
     const carY = groundY - 41 + car.suspension - car.verticalOffset;
 
+    const bodyBounce = car.grounded
+        ? Math.sin(gameTime * 12) * Math.min(Math.abs(speed) / MAX_SPEED, 1) * 1.2
+        : 0;
+
     ctx.save();
-    ctx.translate(car.screenX, carY);
+    ctx.translate(car.screenX, carY + bodyBounce);
     ctx.rotate(car.angle);
 
     // Soft shadow beneath the car.
