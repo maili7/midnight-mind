@@ -801,8 +801,10 @@ function drawHUD() {
 }
 
 
+
 function drawGame() {
     drawBackground();
+    drawTerrain();
     drawObstacles();
     drawCoins();
     drawFuelPickups();
