@@ -1,19 +1,11 @@
+
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
-const distanceDisplay = document.getElementById("distanceDisplay");
-const bestDistanceDisplay = document.getElementById("bestDistanceDisplay");
-const speedDisplay = document.getElementById("speedDisplay");
-const fuelDisplay = document.getElementById("fuelDisplay");
-const coinDisplay = document.getElementById("coinDisplay");
-
 const gameOverlay = document.getElementById("gameOverlay");
-const overlayTitle = document.getElementById("overlayTitle");
-const overlayDescription = document.getElementById("overlayDescription");
-const startButton = document.getElementById("startDriving");
-
 const startScreen = document.getElementById("startScreen");
 const resultsScreen = document.getElementById("resultsScreen");
+const startButton = document.getElementById("startDriving");
 const playAgainButton = document.getElementById("playAgainButton");
 
 const resultRecordMessage = document.getElementById("resultRecordMessage");
@@ -23,15 +15,26 @@ const resultScore = document.getElementById("resultScore");
 const resultBest = document.getElementById("resultBest");
 const resultTotalCoins = document.getElementById("resultTotalCoins");
 
+const distanceDisplay = document.getElementById("distanceDisplay");
+const bestDistanceDisplay = document.getElementById("bestDistanceDisplay");
+const speedDisplay = document.getElementById("speedDisplay");
+const fuelDisplay = document.getElementById("fuelDisplay");
+const coinDisplay = document.getElementById("coinDisplay");
+
 const WIDTH = 960;
 const HEIGHT = 540;
-const backgroundImage = new Image();
-backgroundImage.src = "images/green-hills-background.png";
-const carImage = new Image();
-carImage.src = "images/red-car.png";
 
 canvas.width = WIDTH;
 canvas.height = HEIGHT;
+
+const backgroundImage = new Image();
+backgroundImage.src = "images/green-hills-background.png";
+
+const carImage = new Image();
+carImage.src = "images/red-car.png";
+
+backgroundImage.onload = () => drawGame();
+carImage.onload = () => drawGame();
 
 let running = false;
 let lastTime = 0;
@@ -39,28 +42,55 @@ let gameTime = 0;
 
 let distance = 0;
 let furthestDistance = 0;
-let bestDistance = Number(localStorage.getItem("midnightBest_greenHills")) || 0;
+let bestDistance = Number(
+    localStorage.getItem("midnightBest_greenHills")
+) || 0;
+
 let speed = 0;
-let coins = Number(localStorage.getItem("midnightCoins")) || 0;
+let coins = Number(
+    localStorage.getItem("midnightCoins")
+) || 0;
+
 let sessionCoins = 0;
 let sessionStartingBest = bestDistance;
+
 let fuel = 100;
 const MAX_FUEL = 100;
 const FUEL_CONSUMPTION = 2.5;
-
-let accelerating = false;
-let braking = false;
-let nitroActive = false;
 
 let nitro = 100;
 const MAX_NITRO = 100;
 const NITRO_CONSUMPTION = 35;
 const NITRO_RECHARGE = 8;
-
 const NITRO_SPEED_MULTIPLIER = 1.6;
 
+const MAX_SPEED = 850;
+const MAX_REVERSE_SPEED = 320;
+const ACCELERATION = 420;
+const BRAKE_POWER = 850;
+const FRICTION = 85;
+
+const GRAVITY = 950;
+const JUMP_FORCE = 700;
+const LANDING_BOUNCE = 0.28;
+const SUSPENSION_DAMPING = 9;
+
+const AIR_ROTATION_ACCELERATION = 12;
+const AIR_ROTATION_DAMPING = 0.8;
+const AIR_STABILIZATION_STRENGTH = 5;
+const AIR_STABILIZATION_DAMPING = 2;
+const MAX_AIR_ROTATION_SPEED = 7;
+const MAX_LANDING_ANGLE = 0.75;
+
+let accelerating = false;
+let braking = false;
+let nitroActive = false;
+
+const keys = {};
+
 const car = {
-    screenX: 270,
+    x: 190,
+    y: 0,
     width: 100,
     height: 48,
     angle: 0,
@@ -71,77 +101,60 @@ const car = {
     verticalVelocity: 0,
     verticalOffset: 0,
     landingBounce: 0,
-    previousSlope: terrainSlope(distance)
+    previousSlope: 0
 };
 
-const MAX_SPEED = 850;
-const MAX_REVERSE_SPEED = 320;
-const ACCELERATION = 420;
-const BRAKE_POWER = 850;
-const FRICTION = 85;
-const GRAVITY = 950;
-const JUMP_FORCE = 700;
-const LANDING_BOUNCE = 0.28;
-const SUSPENSION_DAMPING = 9;
-const MAX_AIR_ANGLE = 0.45;
-const AIR_ROTATION_ACCELERATION = 12;
-const AIR_ROTATION_DAMPING = 0.8;
-const AIR_STABILIZATION_STRENGTH = 5;
-const AIR_STABILIZATION_DAMPING = 2;
-const MAX_AIR_ROTATION_SPEED = 7;
-const MAX_LANDING_ANGLE = 0.75;
-
-const keys = {};
-
-const stars = Array.from({ length: 100 }, () => ({
-    x: Math.random() * WIDTH,
-    y: Math.random() * 300,
-    size: Math.random() * 2 + 0.5,
-    alpha: Math.random() * 0.7 + 0.3
-}));
+const hillPoints = [
+    { x: 0, y: 332 },
+    { x: 50, y: 336 },
+    { x: 100, y: 341 },
+    { x: 150, y: 347 },
+    { x: 200, y: 350 },
+    { x: 250, y: 340 },
+    { x: 300, y: 325 },
+    { x: 350, y: 316 },
+    { x: 390, y: 313 },
+    { x: 430, y: 321 },
+    { x: 470, y: 337 },
+    { x: 510, y: 358 },
+    { x: 550, y: 378 },
+    { x: 590, y: 397 },
+    { x: 630, y: 408 },
+    { x: 680, y: 410 },
+    { x: 730, y: 410 },
+    { x: 780, y: 411 },
+    { x: 830, y: 416 },
+    { x: 880, y: 414 },
+    { x: 920, y: 407 },
+    { x: 960, y: 394 }
+];
 
 const collectedCoins = new Set();
 const collectedFuel = new Set();
 const fuelEffects = [];
 
-function terrainHeight(worldX) {
-    // Grass surface traced from the original Green Hills image.
-    // Coordinates are scaled to the 960 × 540 game canvas.
+const coinPositions = [
+    290, 390, 480, 565, 650, 750, 850
+];
 
-    const hillPoints = [
-        { x: 0,   y: 332 },
-        { x: 50,  y: 336 },
-        { x: 100, y: 341 },
-        { x: 150, y: 347 },
-        { x: 200, y: 350 },
-        { x: 250, y: 340 },
-        { x: 300, y: 325 },
-        { x: 350, y: 316 },
-        { x: 390, y: 313 },
-        { x: 430, y: 321 },
-        { x: 470, y: 337 },
-        { x: 510, y: 358 },
-        { x: 550, y: 378 },
-        { x: 590, y: 397 },
-        { x: 630, y: 408 },
-        { x: 680, y: 410 },
-        { x: 730, y: 410 },
-        { x: 780, y: 411 },
-        { x: 830, y: 416 },
-        { x: 880, y: 414 },
-        { x: 920, y: 407 },
-        { x: 960, y: 394 }
-    ];
+const fuelPositions = [
+    520, 820
+];
 
-    const x = Math.max(0, Math.min(worldX, 960));
+const rockPositions = [
+    440, 700, 900
+];
+
+function terrainHeight(x) {
+    const safeX = Math.max(0, Math.min(x, WIDTH));
 
     for (let i = 0; i < hillPoints.length - 1; i++) {
         const left = hillPoints[i];
         const right = hillPoints[i + 1];
 
-        if (x >= left.x && x <= right.x) {
+        if (safeX >= left.x && safeX <= right.x) {
             const progress =
-                (x - left.x) / (right.x - left.x);
+                (safeX - left.x) / (right.x - left.x);
 
             return left.y +
                 (right.y - left.y) * progress;
@@ -151,17 +164,25 @@ function terrainHeight(worldX) {
     return hillPoints[hillPoints.length - 1].y;
 }
 
-function terrainSlope(worldX) {
-    const sampleDistance = 2;
+function terrainSlope(x) {
+    const sample = 4;
 
     return (
-        terrainHeight(worldX + sampleDistance) -
-        terrainHeight(worldX - sampleDistance)
-    ) / (sampleDistance * 2);
+        terrainHeight(x + sample) -
+        terrainHeight(x - sample)
+    ) / (sample * 2);
+}
+
+function trackPosition() {
+    return Math.min(
+        WIDTH - 95,
+        190 + distance * 0.46
+    );
 }
 
 function updateCar(deltaTime) {
-    const throttleInput = Number(accelerating) - Number(braking);
+    const throttleInput =
+        Number(accelerating) - Number(braking);
 
     const boosting =
         nitroActive &&
@@ -169,27 +190,34 @@ function updateCar(deltaTime) {
         accelerating;
 
     if (throttleInput > 0) {
-        const accelerationMultiplier = boosting
+        const multiplier = boosting
             ? NITRO_SPEED_MULTIPLIER
             : 1;
 
         speed +=
             ACCELERATION *
-            accelerationMultiplier *
+            multiplier *
             deltaTime;
     } else if (throttleInput < 0) {
         speed -= BRAKE_POWER * deltaTime;
     } else {
         speed = Math.sign(speed) *
-            Math.max(0, Math.abs(speed) - FRICTION * deltaTime);
+            Math.max(
+                0,
+                Math.abs(speed) - FRICTION * deltaTime
+            );
     }
 
     if (boosting) {
-        nitro -= NITRO_CONSUMPTION * deltaTime;
-        nitro = Math.max(0, nitro);
+        nitro = Math.max(
+            0,
+            nitro - NITRO_CONSUMPTION * deltaTime
+        );
     } else {
-        nitro += NITRO_RECHARGE * deltaTime;
-        nitro = Math.min(MAX_NITRO, nitro);
+        nitro = Math.min(
+            MAX_NITRO,
+            nitro + NITRO_RECHARGE * deltaTime
+        );
     }
 
     const speedLimit = boosting
@@ -202,8 +230,10 @@ function updateCar(deltaTime) {
     );
 
     if (Math.abs(speed) > 0) {
-        fuel -= FUEL_CONSUMPTION * deltaTime;
-        fuel = Math.max(0, fuel);
+        fuel = Math.max(
+            0,
+            fuel - FUEL_CONSUMPTION * deltaTime
+        );
     }
 
     if (fuel <= 0) {
@@ -212,38 +242,15 @@ function updateCar(deltaTime) {
         return;
     }
 
-    distance = Math.max(0, distance + speed * deltaTime);
+    distance = Math.max(
+        0,
+        distance + speed * deltaTime
+    );
 
-    const cameraX = distance - car.screenX;
-    const firstRock = Math.floor(cameraX / 950) - 1;
-    const lastRock = Math.floor((cameraX + WIDTH) / 950) + 1;
-
-    for (let i = firstRock; i <= lastRock; i++) {
-        if (i < 0) {
-            continue;
-        }
-
-        const rockX = i * 950 + 750 +
-            Math.sin(gameTime * 1.4 + i) * 65;
-
-        const rockGroundY = terrainHeight(rockX);
-        const carGroundY = terrainHeight(distance + 25);
-
-        if (
-            car.grounded &&
-            Math.abs(distance + 25 - rockX) < 38 &&
-            Math.abs(carGroundY - rockGroundY) < 12
-        ) {
-            finishGame("You crashed into a rock!");
-            return;
-        }
-    }
-
-    if (distance === 0 && speed < 0) {
-        speed = 0;
-    }
-
-    furthestDistance = Math.max(furthestDistance, distance);
+    furthestDistance = Math.max(
+        furthestDistance,
+        distance
+    );
 
     if (Math.floor(furthestDistance) > bestDistance) {
         bestDistance = Math.floor(furthestDistance);
@@ -254,16 +261,19 @@ function updateCar(deltaTime) {
         );
     }
 
-    const slope = terrainSlope(distance + car.screenX);
+    car.x = trackPosition();
+
+    const slope = terrainSlope(car.x);
     const slopeChange = slope - car.previousSlope;
 
     car.previousSlope = slope;
 
     if (car.grounded && speed !== 0) {
         const direction = Math.sign(speed);
+
         const downhillSlope = Math.max(
             0,
-            slope * direction
+            -slope * direction
         );
 
         const terrainLift = Math.max(
@@ -292,13 +302,18 @@ function updateCar(deltaTime) {
 
     if (!car.grounded) {
         car.verticalVelocity -= GRAVITY * deltaTime;
-        car.verticalOffset += car.verticalVelocity * deltaTime;
+        car.verticalOffset +=
+            car.verticalVelocity * deltaTime;
 
         const rotationInput =
             Number(braking) - Number(accelerating);
 
         const speedFactor =
-            0.25 + 0.75 * Math.min(Math.abs(speed) / MAX_SPEED, 1);
+            0.25 +
+            0.75 * Math.min(
+                Math.abs(speed) / MAX_SPEED,
+                1
+            );
 
         if (rotationInput !== 0) {
             car.angularVelocity +=
@@ -343,12 +358,13 @@ function updateCar(deltaTime) {
                 Math.cos(car.angle - Math.atan(slope))
             );
 
-            const landingAngleTolerance = Math.max(
+            const tolerance = Math.max(
                 0.25,
-                MAX_LANDING_ANGLE - furthestDistance * 0.0003
+                MAX_LANDING_ANGLE -
+                furthestDistance * 0.0003
             );
 
-            if (Math.abs(landingAngle) > landingAngleTolerance) {
+            if (Math.abs(landingAngle) > tolerance) {
                 finishGame("You crashed on landing!");
                 return;
             }
@@ -356,7 +372,8 @@ function updateCar(deltaTime) {
             car.grounded = true;
 
             car.landingBounce = Math.min(
-                Math.abs(car.verticalVelocity) * LANDING_BOUNCE,
+                Math.abs(car.verticalVelocity) *
+                LANDING_BOUNCE,
                 9
             );
 
@@ -377,6 +394,72 @@ function updateCar(deltaTime) {
             Math.min(Math.abs(speed) / MAX_SPEED, 1) * 3 -
             car.landingBounce;
     }
+
+    checkPickups();
+    checkRocks();
+
+    if (car.x >= WIDTH - 100) {
+        finishGame("You reached the end of Green Hills!");
+    }
+}
+
+function checkPickups() {
+    const carGround = terrainHeight(car.x);
+
+    coinPositions.forEach((x, index) => {
+        if (collectedCoins.has(index)) {
+            return;
+        }
+
+        const coinY = terrainHeight(x) - 65;
+
+        if (
+            Math.abs(car.x - x) < 28 &&
+            Math.abs(carGround - 65 - coinY) < 38
+        ) {
+            collectedCoins.add(index);
+            coins += 1;
+            sessionCoins += 1;
+
+            localStorage.setItem("midnightCoins", coins);
+        }
+    });
+
+    fuelPositions.forEach((x, index) => {
+        if (collectedFuel.has(index)) {
+            return;
+        }
+
+        const pickupY = terrainHeight(x) - 65;
+
+        if (
+            Math.abs(car.x - x) < 32 &&
+            Math.abs(carGround - 65 - pickupY) < 42
+        ) {
+            collectedFuel.add(index);
+
+            const previousFuel = fuel;
+            fuel = Math.min(MAX_FUEL, fuel + 40);
+
+            fuelEffects.push({
+                x,
+                y: pickupY,
+                age: 0,
+                restored: Math.round(fuel - previousFuel)
+            });
+        }
+    });
+}
+
+function checkRocks() {
+    rockPositions.forEach(x => {
+        if (
+            car.grounded &&
+            Math.abs(car.x - x) < 30
+        ) {
+            finishGame("You crashed into a rock!");
+        }
+    });
 }
 
 function updateFuelEffects(deltaTime) {
@@ -384,11 +467,13 @@ function updateFuelEffects(deltaTime) {
         effect.age += deltaTime;
     }
 
-    while (fuelEffects.length && fuelEffects[0].age >= 1.1) {
+    while (
+        fuelEffects.length &&
+        fuelEffects[0].age >= 1.1
+    ) {
         fuelEffects.shift();
     }
 }
-
 
 function drawBackground() {
     if (
@@ -402,103 +487,32 @@ function drawBackground() {
             WIDTH,
             HEIGHT
         );
+    } else {
+        ctx.fillStyle = "#79c7ed";
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
     }
 }
-
-function drawTerrain() {
-    const cameraX = distance - car.screenX;
-    const points = [];
-    for (let screenX = 0; screenX <= WIDTH; screenX += 8) {
-        points.push({
-            x: screenX,
-            y: terrainHeight(screenX + cameraX)
-        });
-    }
-    ctx.beginPath();
-    ctx.moveTo(0, HEIGHT);
-    points.forEach(point => ctx.lineTo(point.x, point.y));
-    ctx.lineTo(WIDTH, HEIGHT);
-    ctx.closePath();
-    const groundGradient = ctx.createLinearGradient(0, 350, 0, HEIGHT);
-    groundGradient.addColorStop(0, "#80b94b");
-    groundGradient.addColorStop(0.2, "#578f3d");
-    groundGradient.addColorStop(1, "#28543b");
-    ctx.fillStyle = groundGradient;
-    ctx.fill();
-
-    for (let i = 0; i < points.length - 1; i += 4) {
-        const a = points[i];
-        const b = points[Math.min(i + 4, points.length - 1)];
-        const seed = Math.abs(Math.sin(Math.floor((a.x + cameraX) / 32) * 12.9898));
-        const depth = 18 + seed * 45;
-        ctx.fillStyle = seed > 0.5 ? "rgba(35, 91, 52, 0.28)" : "rgba(171, 190, 91, 0.16)";
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y + 8);
-        ctx.lineTo(a.x + (b.x - a.x) * 0.5, a.y + depth);
-        ctx.lineTo(b.x, b.y + 8);
-        ctx.lineTo(b.x, b.y + depth + 24);
-        ctx.lineTo(a.x, a.y + depth + 24);
-        ctx.closePath();
-        ctx.fill();
-    }
-
-    ctx.beginPath();
-    points.forEach((point, index) => {
-        if (index === 0) ctx.moveTo(point.x, point.y);
-        else ctx.lineTo(point.x, point.y);
-    });
-    ctx.strokeStyle = "#c0db72";
-    ctx.lineWidth = 4;
-    ctx.stroke();
-
-    ctx.beginPath();
-    points.forEach((point, index) => {
-        if (index === 0) ctx.moveTo(point.x, point.y + 6);
-        else ctx.lineTo(point.x, point.y + 6);
-    });
-    ctx.strokeStyle = "#4e813b";
-    ctx.lineWidth = 5;
-    ctx.stroke();
-
-    for (let i = 0; i < 74; i++) {
-        const worldX = Math.floor(cameraX / 28) * 28 + i * 28;
-        const screenX = worldX - cameraX;
-        if (screenX < 0 || screenX > WIDTH) continue;
-        const groundY = terrainHeight(worldX);
-        const variation = Math.sin(worldX * 0.73);
-        ctx.strokeStyle = variation > 0 ? "#b9d66b" : "#558b3e";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(screenX, groundY - 1);
-        ctx.lineTo(screenX - 3, groundY - 6 - Math.abs(variation) * 3);
-        ctx.moveTo(screenX + 1, groundY - 1);
-        ctx.lineTo(screenX + 4, groundY - 5 - Math.abs(variation) * 4);
-        ctx.stroke();
-
-        if (Math.floor(worldX / 28) % 7 === 0) {
-            ctx.fillStyle = "#fff0c1";
-            ctx.beginPath();
-            ctx.arc(screenX + 7, groundY - 4, 2, 0, Math.PI * 2);
-            ctx.fill();
-        }
-    }
-}
-
-
 
 function drawCar() {
-    const groundY = terrainHeight(distance + car.screenX);
-    const carY = groundY - 41 + car.suspension - car.verticalOffset;
+    const groundY = terrainHeight(car.x);
+
+    const carY =
+        groundY -
+        42 +
+        car.suspension -
+        car.verticalOffset;
 
     const bodyBounce = car.grounded
-        ? Math.sin(gameTime * 12) * Math.min(Math.abs(speed) / MAX_SPEED, 1) * 1.2
+        ? Math.sin(gameTime * 12) *
+          Math.min(Math.abs(speed) / MAX_SPEED, 1) *
+          1.2
         : 0;
 
     ctx.save();
-    ctx.translate(car.screenX, carY + bodyBounce);
+
+    ctx.translate(car.x, carY + bodyBounce);
     ctx.rotate(car.angle);
 
-    // Soft shadow beneath the car.
     const shadowScale = Math.max(
         0.45,
         1 - Math.abs(car.verticalOffset) / 180
@@ -506,6 +520,7 @@ function drawCar() {
 
     ctx.fillStyle = "rgba(31, 48, 34, 0.28)";
     ctx.beginPath();
+
     ctx.ellipse(
         0,
         28 + car.verticalOffset * 0.12,
@@ -515,10 +530,13 @@ function drawCar() {
         0,
         Math.PI * 2
     );
+
     ctx.fill();
 
-    // Draw the red car image.
-    if (carImage.complete && carImage.naturalWidth > 0) {
+    if (
+        carImage.complete &&
+        carImage.naturalWidth > 0
+    ) {
         ctx.drawImage(
             carImage,
             -65,
@@ -532,28 +550,22 @@ function drawCar() {
 }
 
 function drawCoins() {
-    const cameraX = distance - car.screenX;
-
-    const firstCoin = Math.floor(cameraX / 350) - 1;
-    const lastCoin = Math.floor((cameraX + WIDTH) / 350) + 1;
-
-    for (let i = firstCoin; i <= lastCoin; i++) {
-        if (i < 0 || collectedCoins.has(i)) {
-            continue;
+    coinPositions.forEach((x, index) => {
+        if (collectedCoins.has(index)) {
+            return;
         }
 
-        const worldX = i * 350 + 170;
-        const screenX = worldX - cameraX;
-        const coinY = terrainHeight(worldX) - 65;
+        const y = terrainHeight(x) - 65;
+        const pulse = Math.sin(gameTime * 4 + index) * 2;
 
         ctx.save();
 
         ctx.fillStyle = "#ffd76a";
         ctx.shadowColor = "#ffbd35";
-        ctx.shadowBlur = 15;
+        ctx.shadowBlur = 12;
 
         ctx.beginPath();
-        ctx.arc(screenX, coinY, 11, 0, Math.PI * 2);
+        ctx.arc(x, y + pulse, 10, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.strokeStyle = "#fff1ad";
@@ -561,230 +573,244 @@ function drawCoins() {
         ctx.stroke();
 
         ctx.restore();
-
-        const carWorldX = distance + 25;
-
-        if (
-            Math.abs(carWorldX - worldX) < 22 &&
-            Math.abs(terrainHeight(carWorldX) - 65 - coinY) < 35
-        ) {
-            collectedCoins.add(i);
-            coins += 1;
-            sessionCoins += 1;
-
-            localStorage.setItem("midnightCoins", coins);
-
-            if (coinDisplay) {
-                coinDisplay.textContent = coins;
-            }
-        }
-    }
-}
-
-function drawObstacles() {
-    const cameraX = distance - car.screenX;
-
-    const firstRock = Math.floor(cameraX / 950) - 1;
-    const lastRock = Math.floor((cameraX + WIDTH) / 950) + 1;
-
-    for (let i = firstRock; i <= lastRock; i++) {
-        if (i < 0) {
-            continue;
-        }
-
-        const baseX = i * 950 + 750;
-        const worldX = baseX + Math.sin(gameTime * 1.4 + i) * 65;
-        const screenX = worldX - cameraX;
-        const rockY = terrainHeight(worldX) - 17;
-        const rotation = gameTime * 1.8 + i;
-
-        ctx.save();
-        ctx.translate(screenX, rockY);
-        ctx.rotate(rotation);
-
-        ctx.fillStyle = "#777b70";
-        ctx.beginPath();
-        ctx.moveTo(-19, -8);
-        ctx.lineTo(-11, -19);
-        ctx.lineTo(5, -21);
-        ctx.lineTo(19, -8);
-        ctx.lineTo(16, 11);
-        ctx.lineTo(-4, 19);
-        ctx.lineTo(-19, 8);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = "#a5a99a";
-        ctx.beginPath();
-        ctx.moveTo(-11, -15);
-        ctx.lineTo(5, -18);
-        ctx.lineTo(11, -7);
-        ctx.lineTo(-3, -3);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.strokeStyle = "#55594f";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        ctx.restore();
-    }
+    });
 }
 
 function drawFuelPickups() {
-    const cameraX = distance - car.screenX;
-
-    const firstCan = Math.floor(cameraX / 1200) - 1;
-    const lastCan = Math.floor((cameraX + WIDTH) / 1200) + 1;
-
-    for (let i = firstCan; i <= lastCan; i++) {
-        if (i < 0 || collectedFuel.has(i)) {
-            continue;
+    fuelPositions.forEach((x, index) => {
+        if (collectedFuel.has(index)) {
+            return;
         }
 
-        const worldX = i * 1200 + 600;
-        const screenX = worldX - cameraX;
-        const bob = Math.sin(gameTime * 3.2 + i) * 4;
-        const pickupY = terrainHeight(worldX) - 65;
-        const canY = pickupY + bob;
-        const pulse = 0.5 + Math.sin(gameTime * 4 + i) * 0.5;
+        const y =
+            terrainHeight(x) -
+            65 +
+            Math.sin(gameTime * 3 + index) * 4;
 
         ctx.save();
-        ctx.translate(screenX, canY);
-        ctx.rotate(Math.sin(gameTime * 2.4 + i) * 0.06);
+        ctx.translate(x, y);
 
-        ctx.fillStyle = `rgba(255, 210, 82, ${0.08 + pulse * 0.12})`;
-        ctx.beginPath();
-        ctx.ellipse(0, 3, 34 + pulse * 7, 36 + pulse * 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "rgba(36, 57, 34, 0.28)";
-        ctx.beginPath();
-        ctx.ellipse(0, 21, 17, 5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#7b3025";
-        ctx.beginPath();
-        ctx.roundRect(-7, -27, 14, 8, 2);
-        ctx.fill();
-        ctx.strokeStyle = "#f7d58b";
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.roundRect(-8, -29, 16, 13, 4);
-        ctx.stroke();
         ctx.fillStyle = "#d94c37";
+        ctx.strokeStyle = "#fff0b8";
+        ctx.lineWidth = 3;
+
         ctx.beginPath();
-        ctx.roundRect(-15, -20, 30, 39, 5);
+        ctx.roundRect(-13, -18, 26, 36, 5);
         ctx.fill();
-        ctx.fillStyle = "#f16a46";
-        ctx.beginPath();
-        ctx.moveTo(-10, -16);
-        ctx.lineTo(-2, -18);
-        ctx.lineTo(-2, 15);
-        ctx.lineTo(-11, 16);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = "#842f29";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(-15, -20, 30, 39, 5);
         ctx.stroke();
 
         ctx.fillStyle = "#fff2c2";
-        ctx.beginPath();
-        ctx.roundRect(-10, -7, 20, 15, 3);
-        ctx.fill();
-        ctx.fillStyle = "#d94835";
-        ctx.font = "bold 12px Arial";
+        ctx.font = "bold 9px Arial";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText("FUEL", 0, 1);
-        ctx.fillStyle = `rgba(255, 244, 194, ${0.6 + pulse * 0.4})`;
-        ctx.beginPath();
-        ctx.arc(11, -14, 2.5, 0, Math.PI * 2);
-        ctx.fill();
+
         ctx.restore();
-
-        const carWorldX = distance + 25;
-
-        if (
-            Math.abs(carWorldX - worldX) < 30 &&
-            Math.abs(terrainHeight(carWorldX) - 65 - pickupY) < 40
-        ) {
-            collectedFuel.add(i);
-            const previousFuel = fuel;
-            fuel = Math.min(MAX_FUEL, fuel + 40);
-            const fuelRestored = Math.round(fuel - previousFuel);
-            fuelEffects.push({
-                worldX,
-                worldY: canY,
-                age: 0,
-                fuelRestored,
-                particles: Array.from({ length: 14 }, (_, particle) => ({
-                    angle: (Math.PI * 2 * particle) / 14 + Math.random() * 0.12,
-                    speed: 35 + Math.random() * 65,
-                    size: 2 + Math.random() * 3,
-                    rotation: Math.random() * Math.PI * 2
-                }))
-            });
-        }
-    }
+    });
 }
 
 function drawFuelEffects() {
-    const cameraX = distance - car.screenX;
-
     for (const effect of fuelEffects) {
-        const screenX = effect.worldX - cameraX;
-        const alpha = Math.max(0, 1 - effect.age / 1.1);
-        const burstRadius = 16 + effect.age * 54;
+        const alpha = Math.max(
+            0,
+            1 - effect.age / 1.1
+        );
 
         ctx.save();
         ctx.globalAlpha = alpha;
+
         ctx.strokeStyle = "#fff0a4";
-        ctx.lineWidth = 3 * alpha;
+        ctx.lineWidth = 3;
+
         ctx.beginPath();
-        ctx.arc(screenX, effect.worldY, burstRadius, 0, Math.PI * 2);
+        ctx.arc(
+            effect.x,
+            effect.y,
+            16 + effect.age * 54,
+            0,
+            Math.PI * 2
+        );
         ctx.stroke();
 
-        for (const particle of effect.particles) {
-            const particleDistance = particle.speed * effect.age;
-            const particleX = screenX + Math.cos(particle.angle) * particleDistance;
-            const particleY = effect.worldY +
-                Math.sin(particle.angle) * particleDistance -
-                effect.age * 18;
-
-            ctx.save();
-            ctx.translate(particleX, particleY);
-            ctx.rotate(particle.rotation + effect.age * 4);
-            ctx.fillStyle = "#ffe785";
-            ctx.beginPath();
-            ctx.moveTo(0, -particle.size * alpha);
-            ctx.lineTo(particle.size * alpha * 0.55, 0);
-            ctx.lineTo(0, particle.size * alpha);
-            ctx.lineTo(-particle.size * alpha * 0.55, 0);
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
-        }
-
-        const message = effect.fuelRestored > 0
-            ? `FUEL +${effect.fuelRestored}`
-            : "FUEL FULL";
-        const messageY = effect.worldY - 30 - effect.age * 34;
-        ctx.font = "bold 16px Arial";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = "rgba(31, 57, 38, 0.85)";
-        ctx.strokeText(message, screenX, messageY);
         ctx.fillStyle = "#fff3bd";
-        ctx.fillText(message, screenX, messageY);
+        ctx.font = "bold 15px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(
+            `FUEL +${effect.restored}`,
+            effect.x,
+            effect.y - 30 - effect.age * 34
+        );
+
         ctx.restore();
     }
 }
 
+function drawRuler() {
+    const rulerLeft = 266;
+    const rulerRight = 730;
+    const rulerWidth = rulerRight - rulerLeft;
+
+    const progress = Math.min(
+        distance / 1450,
+        1
+    );
+
+    const markerX =
+        rulerLeft + progress * rulerWidth;
+
+    ctx.save();
+
+    ctx.fillStyle = "#f7d45b";
+    ctx.strokeStyle = "#783b2c";
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.moveTo(markerX, 8);
+    ctx.lineTo(markerX - 8, 0);
+    ctx.lineTo(markerX + 8, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 12px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(
+        `${Math.floor(distance)} m`,
+        markerX,
+        48
+    );
+
+    ctx.restore();
+}
+
+function drawFuelGauge() {
+    const x = 66;
+    const y = 15;
+    const width = 160;
+    const height = 10;
+
+    ctx.save();
+
+    ctx.fillStyle = "rgba(20, 35, 30, 0.8)";
+    ctx.fillRect(x, y, width, height);
+
+    ctx.fillStyle = fuel > 25
+        ? "#8bd85b"
+        : "#f05a48";
+
+    ctx.fillRect(
+        x,
+        y,
+        width * (fuel / MAX_FUEL),
+        height
+    );
+
+    ctx.strokeStyle = "#fff1bd";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x, y, width, height);
+
+    ctx.restore();
+}
+
+function drawNitroGauge() {
+    const x = 505;
+    const y = 493;
+    const width = 125;
+    const height = 9;
+
+    ctx.save();
+
+    ctx.fillStyle = "rgba(12, 35, 65, 0.8)";
+    ctx.fillRect(x, y, width, height);
+
+    ctx.fillStyle = "#42d9ff";
+    ctx.fillRect(
+        x,
+        y,
+        width * (nitro / MAX_NITRO),
+        height
+    );
+
+    ctx.strokeStyle = "#d7f8ff";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x, y, width, height);
+
+    if (nitroActive && accelerating && nitro > 0) {
+        ctx.shadowColor = "#39dfff";
+        ctx.shadowBlur = 18;
+        ctx.strokeStyle = "#8ff1ff";
+        ctx.strokeRect(x, y, width, height);
+    }
+
+    ctx.restore();
+}
+
+function drawSpeedometer() {
+    const centerX = 402;
+    const centerY = 445;
+    const radius = 34;
+
+    const speedRatio = Math.min(
+        Math.abs(speed) /
+        (MAX_SPEED * NITRO_SPEED_MULTIPLIER),
+        1
+    );
+
+    const angle =
+        Math.PI * 0.8 +
+        speedRatio * Math.PI * 1.4;
+
+    ctx.save();
+
+    ctx.translate(centerX, centerY);
+
+    ctx.strokeStyle = "rgba(255,255,255,0.8)";
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.arc(
+        0,
+        0,
+        radius,
+        Math.PI * 0.8,
+        Math.PI * 2.2
+    );
+    ctx.stroke();
+
+    ctx.rotate(angle);
+
+    ctx.strokeStyle = "#ed4436";
+    ctx.lineWidth = 3;
+
+    ctx.beginPath();
+    ctx.moveTo(-3, 0);
+    ctx.lineTo(radius - 5, 0);
+    ctx.stroke();
+
+    ctx.restore();
+
+    ctx.save();
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 13px Arial";
+    ctx.textAlign = "center";
+
+    ctx.fillText(
+        `${Math.floor(Math.abs(speed) * 0.18)}`,
+        centerX,
+        centerY + 22
+    );
+
+    ctx.restore();
+}
+
 function drawHUD() {
+    drawRuler();
+    drawFuelGauge();
+    drawNitroGauge();
+    drawSpeedometer();
+
     if (distanceDisplay) {
         distanceDisplay.textContent =
             `${Math.floor(distance)} m`;
@@ -797,7 +823,7 @@ function drawHUD() {
 
     if (speedDisplay) {
         speedDisplay.textContent =
-            `${Math.floor(speed * 0.18)} km/h`;
+            `${Math.floor(Math.abs(speed) * 0.18)} km/h`;
     }
 
     if (fuelDisplay) {
@@ -812,7 +838,6 @@ function drawHUD() {
 
 function drawGame() {
     drawBackground();
-    drawObstacles();
     drawCoins();
     drawFuelPickups();
     drawFuelEffects();
@@ -828,15 +853,24 @@ function finishGame(reason) {
     running = false;
     accelerating = false;
     braking = false;
+    nitroActive = false;
 
     const finalDistance = Math.floor(distance);
-    const isNewRecord = finalDistance > sessionStartingBest;
-    const finalScore = finalDistance + (sessionCoins * 50);
+    const isNewRecord =
+        finalDistance > sessionStartingBest;
 
-    resultDistance.textContent = `${finalDistance} m`;
+    const finalScore =
+        finalDistance + sessionCoins * 50;
+
+    resultDistance.textContent =
+        `${finalDistance} m`;
+
     resultCoins.textContent = sessionCoins;
     resultScore.textContent = finalScore;
-    resultBest.textContent = `${bestDistance} m`;
+
+    resultBest.textContent =
+        `${bestDistance} m`;
+
     resultTotalCoins.textContent = coins;
 
     resultRecordMessage.textContent = isNewRecord
@@ -846,6 +880,8 @@ function finishGame(reason) {
     startScreen.classList.add("hidden");
     resultsScreen.classList.remove("hidden");
     gameOverlay.classList.remove("hidden");
+
+    drawGame();
 }
 
 function gameLoop(timestamp) {
@@ -862,10 +898,12 @@ function gameLoop(timestamp) {
     gameTime += deltaTime;
 
     updateCar(deltaTime);
-    updateFuelEffects(deltaTime);    
+    updateFuelEffects(deltaTime);
     drawGame();
 
-    requestAnimationFrame(gameLoop);
+    if (running) {
+        requestAnimationFrame(gameLoop);
+    }
 }
 
 function startGame() {
@@ -877,12 +915,18 @@ function startGame() {
     furthestDistance = 0;
     speed = 0;
     gameTime = 0;
+
     sessionCoins = 0;
     sessionStartingBest = bestDistance;
+
     fuel = MAX_FUEL;
     nitro = MAX_NITRO;
+
+    accelerating = false;
+    braking = false;
     nitroActive = false;
 
+    car.x = 190;
     car.angle = 0;
     car.angularVelocity = 0;
     car.airborneRotationAngle = 0;
@@ -891,26 +935,23 @@ function startGame() {
     car.verticalOffset = 0;
     car.landingBounce = 0;
     car.suspension = 0;
-    car.previousSlope = terrainSlope(25);
-
-    accelerating = false;
-    braking = false;
+    car.previousSlope = terrainSlope(car.x);
 
     collectedCoins.clear();
     collectedFuel.clear();
     fuelEffects.length = 0;
-    running = true;
 
     startScreen.classList.add("hidden");
     resultsScreen.classList.add("hidden");
     gameOverlay.classList.add("hidden");
 
+    running = true;
     lastTime = performance.now();
 
     drawGame();
     requestAnimationFrame(gameLoop);
 }
-    
+
 function setControl(control, pressed) {
     if (control === "accelerate") {
         accelerating = pressed;
@@ -925,39 +966,103 @@ function setControl(control, pressed) {
     }
 }
 
-const accelerateControl = document.getElementById("accelerateControl");
-const brakeControl = document.getElementById("brakeControl");
-const nitroControl = document.getElementById("nitroControl");
+/* Artwork controls */
 
-function connectDriveControl(button, control) {
-    if (!button) {
+function getCanvasPosition(event) {
+    const rect = canvas.getBoundingClientRect();
+
+    return {
+        x: (event.clientX - rect.left) *
+            (WIDTH / rect.width),
+
+        y: (event.clientY - rect.top) *
+            (HEIGHT / rect.height)
+    };
+}
+
+function getArtworkControl(position) {
+    const { x, y } = position;
+
+    if (
+        x >= 25 && x <= 155 &&
+        y >= 375 && y <= 530
+    ) {
+        return "brake";
+    }
+
+    if (
+        x >= 825 && x <= 960 &&
+        y >= 375 && y <= 530
+    ) {
+        return "accelerate";
+    }
+
+    if (
+        x >= 425 && x <= 495 &&
+        y >= 465 && y <= 535
+    ) {
+        return "nitro";
+    }
+
+    return null;
+}
+
+let activePointerControl = null;
+
+canvas.addEventListener("pointerdown", event => {
+    if (!running) {
         return;
     }
 
-    button.addEventListener("pointerdown", event => {
-        event.preventDefault();
-        button.setPointerCapture(event.pointerId);
-        setControl(control, true);
-    });
+    const position = getCanvasPosition(event);
+    const control = getArtworkControl(position);
 
-    const releaseControl = event => {
-        event.preventDefault();
-        setControl(control, false);
-    };
+    if (!control) {
+        return;
+    }
 
-    button.addEventListener("pointerup", releaseControl);
-    button.addEventListener("pointercancel", releaseControl);
-    button.addEventListener("lostpointercapture", () => {
-        setControl(control, false);
-    });
+    event.preventDefault();
+
+    activePointerControl = control;
+    canvas.setPointerCapture(event.pointerId);
+
+    setControl(control, true);
+});
+
+function releaseArtworkControl() {
+    if (!activePointerControl) {
+        return;
+    }
+
+    setControl(activePointerControl, false);
+    activePointerControl = null;
 }
 
-connectDriveControl(accelerateControl, "accelerate");
-connectDriveControl(brakeControl, "brake");
-connectDriveControl(nitroControl, "nitro");
+canvas.addEventListener(
+    "pointerup",
+    releaseArtworkControl
+);
 
-startButton.addEventListener("click", startGame);
-playAgainButton.addEventListener("click", startGame);
+canvas.addEventListener(
+    "pointercancel",
+    releaseArtworkControl
+);
+
+canvas.addEventListener(
+    "lostpointercapture",
+    releaseArtworkControl
+);
+
+/* Remove the old separate HTML driving buttons.
+   The illustrated controls on the image are used instead. */
+
+const oldControls = document.querySelector(".drive-controls");
+
+if (oldControls) {
+    oldControls.style.display = "none";
+}
+
+/* Keyboard controls */
 
 window.addEventListener("keydown", event => {
     const key = event.key.toLowerCase();
@@ -965,18 +1070,18 @@ window.addEventListener("keydown", event => {
     keys[key] = true;
 
     if (
-        ["arrowright", "arrowleft", " "].includes(key)
+        ["arrowright", "arrowleft", " ", "shift"].includes(key)
     ) {
         event.preventDefault();
     }
 
     accelerating =
-        keys["arrowright"] || keys["d"];
+        keys.arrowright || keys.d;
 
     braking =
-        keys["arrowleft"] || keys["a"] || keys[" "];
+        keys.arrowleft || keys.a || keys[" "];
 
-    nitroActive = keys["shift"];
+    nitroActive = keys.shift;
 });
 
 window.addEventListener("keyup", event => {
@@ -985,12 +1090,12 @@ window.addEventListener("keyup", event => {
     keys[key] = false;
 
     accelerating =
-        keys["arrowright"] || keys["d"];
+        keys.arrowright || keys.d;
 
     braking =
-        keys["arrowleft"] || keys["a"] || keys[" "];
+        keys.arrowleft || keys.a || keys[" "];
 
-    nitroActive = keys["shift"];
+    nitroActive = keys.shift;
 });
 
 window.addEventListener("blur", () => {
@@ -998,35 +1103,25 @@ window.addEventListener("blur", () => {
     braking = false;
     nitroActive = false;
 
-    keys["arrowright"] = false;
-    keys["arrowleft"] = false;
-    keys["d"] = false;
-    keys["a"] = false;
-    keys[" "] = false;
-    keys["shift"] = false;
+    Object.keys(keys).forEach(key => {
+        keys[key] = false;
+    });
+
+    releaseArtworkControl();
 });
 
-window.addEventListener("keyup", event => {
-    keys[event.key.toLowerCase()] = false;
+/* Start and restart */
 
-    accelerating =
-        keys["arrowright"] || keys["d"];
+if (startButton) {
+    startButton.addEventListener("click", startGame);
+}
 
-    braking =
-        keys["arrowleft"] || keys["a"] || keys[" "];
-});
+if (playAgainButton) {
+    playAgainButton.addEventListener("click", startGame);
+}
 
-window.addEventListener("blur", () => {
-    accelerating = false;
-    braking = false;
-    keys["arrowright"] = false;
-    keys["arrowleft"] = false;
-    keys["d"] = false;
-    keys["a"] = false;
-    keys[" "] = false;
-});
+/* Initial display */
 
-// Initial screen
 if (coinDisplay) {
     coinDisplay.textContent = coins;
 }
