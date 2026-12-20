@@ -1,4 +1,3 @@
-
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -1173,12 +1172,12 @@ window.addEventListener("keydown", event => {
     }
 
     accelerating =
-        keys.arrowright || keys.d;
+        Boolean(keys.arrowright || keys.d);
 
     braking =
-        keys.arrowleft || keys.a || keys[" "];
+        Boolean(keys.arrowleft || keys.a || keys[" "]);
 
-    nitroActive = keys.shift;
+    nitroActive = Boolean(keys.shift);
 });
 
 window.addEventListener("keyup", event => {
@@ -1187,12 +1186,12 @@ window.addEventListener("keyup", event => {
     keys[key] = false;
 
     accelerating =
-        keys.arrowright || keys.d;
+        Boolean(keys.arrowright || keys.d);
 
     braking =
-        keys.arrowleft || keys.a || keys[" "];
+        Boolean(keys.arrowleft || keys.a || keys[" "]);
 
-    nitroActive = keys.shift;
+    nitroActive = Boolean(keys.shift);
 });
 
 window.addEventListener("blur", () => {
