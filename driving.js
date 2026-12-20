@@ -68,6 +68,8 @@ let airborneAngleDelta = 0;
 let lastAirborneAngle = 0;
 let sessionFlipBonus = 0;
 let flipEffects = [];
+let sessionBackflips = 0;
+let sessionFrontflips = 0;
 
 const FLIP_BONUS_POINTS = 250;
 const FULL_FLIP_THRESHOLD = Math.PI * 1.75;
@@ -379,6 +381,9 @@ function updateCar(deltaTime) {
             car.verticalVelocity = launchSpeed;
             car.grounded = false;
             car.airborneRotationAngle = car.angle;
+
+            airborneAngleDelta = 0;
+            lastAirborneAngle = car.angle;
         }
     }
 
@@ -415,25 +420,66 @@ function updateCar(deltaTime) {
             car.angularVelocity * deltaTime;
 
         car.angle = car.airborneRotationAngle;
+        const angleStep = Math.atan2(
+            Math.sin(car.angle - lastAirborneAngle),
+            Math.cos(car.angle - lastAirborneAngle)
+        );
+
+        airborneAngleDelta += angleStep;
+        lastAirborneAngle = car.angle;        
 
         // Landing.
         if (car.verticalOffset <= 0) {
             const impactSpeed = Math.abs(car.verticalVelocity);
             car.verticalOffset = 0;
 
+            const roadAngle = landingRoadAngle(car.x);
             const landingAngle = Math.atan2(
-                Math.sin(car.angle - Math.atan(currentSlope)),
-                Math.cos(car.angle - Math.atan(currentSlope))
+                Math.sin(car.angle - roadAngle),
+                Math.cos(car.angle - roadAngle)
             );
 
             if (Math.abs(landingAngle) > MAX_LANDING_ANGLE) {
+                airborneAngleDelta = 0;
                 finishGame("You crashed on landing!");
                 return;
             }
 
+            // Count completed flips only after a safe landing.
+            const completedFlips = Math.floor(
+                Math.abs(airborneAngleDelta) / FULL_FLIP_THRESHOLD
+            );
+
+            if (completedFlips > 0) {
+                const isBackflip = airborneAngleDelta < 0;
+                const flipType = isBackflip ? "BACKFLIP" : "FRONTFLIP";
+                const bonus = completedFlips * FLIP_BONUS_POINTS;
+
+                if (isBackflip) {
+                    sessionBackflips += completedFlips;
+                } else {
+                    sessionFrontflips += completedFlips;
+                }
+
+                sessionFlipBonus += bonus;
+
+                flipEffects.push({
+                    x: car.x,
+                    y: terrainHeight(car.x) - 95,
+                    age: 0,
+                    label: `${completedFlips > 1 ? completedFlips + "x " : ""}${flipType} +${bonus}`
+                });
+            }
+
+            airborneAngleDelta = 0;
+            lastAirborneAngle = roadAngle;
+
             car.grounded = true;
             car.verticalVelocity = 0;
             car.angularVelocity *= 0.35;
+
+            car.airborneRotationAngle = roadAngle;
+            car.angle = roadAngle;
 
             // Convert impact speed into a downward suspension compression impulse.
             car.landingBounceVelocity += Math.min(impactSpeed * 14, 140);
@@ -1054,6 +1100,12 @@ function startGame() {
     furthestDistance = 0;
     speed = 0;
     gameTime = 0;
+    airborneAngleDelta = 0;
+    lastAirborneAngle = 0;
+    sessionFlipBonus = 0;
+    sessionBackflips = 0;
+    sessionFrontflips = 0;
+    flipEffects.length = 0;
 
     brakeHoldTimer = 0;
     landingGraceTimer = 0;
