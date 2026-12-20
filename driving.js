@@ -433,15 +433,6 @@ function updateCar(deltaTime) {
     }
 }
 
-
-    checkPickups();
-    checkRocks();
-
-    if (car.x >= WIDTH - 100) {
-        finishGame("You reached the end of Green Hills!");
-    }
-}
-
 function checkPickups() {
     const carGround = terrainHeight(car.x);
 
@@ -1033,6 +1024,7 @@ function startGame() {
     car.landingBounce = 0;
     car.suspension = 0;
     car.previousSlope = terrainSlope(car.x);
+    car.y = terrainHeight(car.x);
 
     collectedCoins.clear();
     collectedFuel.clear();
