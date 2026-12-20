@@ -64,6 +64,13 @@ const MAX_FUEL = 100;
 const FUEL_CONSUMPTION = 2.5;
 
 let nitro = 100;
+let airborneAngleDelta = 0;
+let lastAirborneAngle = 0;
+let sessionFlipBonus = 0;
+let flipEffects = [];
+
+const FLIP_BONUS_POINTS = 250;
+const FULL_FLIP_THRESHOLD = Math.PI * 1.75;
 const MAX_NITRO = 100;
 const NITRO_CONSUMPTION = 35;
 const NITRO_RECHARGE = 8;
