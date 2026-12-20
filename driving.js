@@ -83,16 +83,16 @@ const AIR_DRAG = 0.42;
 
 const GRAVITY = 9.81;
 
-// Suspension
-const SUSPENSION_STIFFNESS = 18000;
-const SUSPENSION_DAMPING = 2400;
+// Suspension (pixel-space arcade tuning)
+const SUSPENSION_STIFFNESS = 2600;
+const SUSPENSION_DAMPING = 920;
 
 // Airborne rotation
 const AIR_TORQUE = 1800;
 const MAX_AIR_ROTATION_SPEED = 7;
 
 // Landing
-const MAX_LANDING_ANGLE = 0.75;
+const MAX_LANDING_ANGLE = 0.95;
 
 // Nitro
 const NITRO_SPEED_MULTIPLIER = 1.6;
@@ -102,6 +102,9 @@ let braking = false;
 let nitroActive = false;
 
 const keys = {};
+
+let brakeHoldTimer = 0;
+let landingGraceTimer = 0;
 
 const car = {
     x: 190,
@@ -116,6 +119,7 @@ const car = {
     verticalVelocity: 0,
     verticalOffset: 0,
     landingBounce: 0,
+    landingBounceVelocity: 0,
     previousSlope: 0
 };
 
@@ -188,6 +192,16 @@ function terrainSlope(x) {
     ) / (sample * 2);
 }
 
+function landingRoadAngle(x) {
+    const halfWheelbase = 28;
+    const averagedSlope =
+        terrainSlope(x - halfWheelbase) * 0.25 +
+        terrainSlope(x) * 0.5 +
+        terrainSlope(x + halfWheelbase) * 0.25;
+
+    return Math.atan(averagedSlope);
+}
+
 function trackPosition() {
     const START_X = 190;
     const END_X = WIDTH - 95;
@@ -204,32 +218,68 @@ function trackPosition() {
 function updateCar(deltaTime) {
     const throttleInput =
         Number(accelerating) - Number(braking);
+    
+    if (!car.grounded) {
+        brakeHoldTimer = 0;
+        landingGraceTimer = 0.2;
+    } else if (landingGraceTimer > 0) {
+        landingGraceTimer = Math.max(
+            0,
+            landingGraceTimer - deltaTime
+        );
+
+        brakeHoldTimer = 0;
+    }
+    
+    if (!car.grounded) {
+        brakeHoldTimer = 0;
+    }    
 
     const boosting =
         nitroActive &&
         nitro > 0 &&
         accelerating;
 
-    // Convert the car's speed into metres per second.
     const speedMS = speed;
-
-    // Engine force and braking force.
     let acceleration = 0;
 
     if (throttleInput > 0) {
+        brakeHoldTimer = 0;
         acceleration =
             (ENGINE_FORCE / CAR_MASS) *
             (boosting ? NITRO_SPEED_MULTIPLIER : 1);
     } else if (throttleInput < 0) {
-        acceleration =
-            -Math.sign(speedMS || 1) *
-            (BRAKE_FORCE / CAR_MASS);
-    } else if (Math.abs(speedMS) > 0.01) {
-        acceleration =
-            -Math.sign(speedMS) *
-            (ROLLING_RESISTANCE / CAR_MASS);
-    }
+        if (!car.grounded || landingGraceTimer > 0) {
+            // Brake normally, but prevent reverse during landing grace.
+            brakeHoldTimer = 0;
+            acceleration = speedMS > 0.35
+                ? -(BRAKE_FORCE / CAR_MASS)
+                : 0;
+        } else if (speedMS > 0.35) {
+            // Moving forward: brake hard first.
+            brakeHoldTimer = 0;
+            acceleration = -(BRAKE_FORCE / CAR_MASS);
+        } else {
+            // Grounded and settled: hold brake briefly before reversing.
+            brakeHoldTimer += deltaTime;
 
+            if (brakeHoldTimer < 0.25) {
+                speed = 0;
+                acceleration = 0;
+            } else {
+                acceleration = -(ENGINE_FORCE * 0.65 / CAR_MASS);
+            }
+        }
+    } else {
+        brakeHoldTimer = 0;
+
+        if (Math.abs(speedMS) > 0.01) {
+            acceleration =
+                -Math.sign(speedMS) *
+                (ROLLING_RESISTANCE / CAR_MASS);
+        }
+    }
+    
     // Air resistance increases with the square of speed.
     acceleration -=
         (AIR_DRAG / CAR_MASS) *
@@ -255,15 +305,6 @@ function updateCar(deltaTime) {
         -MAX_REVERSE_SPEED,
         Math.min(speedLimit, speed)
     );
-
-    // Prevent braking from pushing the car through zero
-    // into reverse unless reverse is deliberately selected.
-    if (
-        throttleInput < 0 &&
-        Math.abs(speed) < 0.15
-    ) {
-        speed = 0;
-    }
 
     if (boosting) {
         nitro = Math.max(
@@ -296,7 +337,7 @@ function updateCar(deltaTime) {
         0,
         distance + speed * deltaTime
     );
-    
+
     furthestDistance = Math.max(
         furthestDistance,
         distance
@@ -321,7 +362,6 @@ function updateCar(deltaTime) {
     // Launch from the road when the wheels lose contact.
     if (car.grounded && speed > 0) {
         const downhillSlope = Math.max(0, -currentSlope);
-
         const terrainLift = Math.max(0, -slopeChange);
 
         const launchSpeed =
@@ -342,7 +382,6 @@ function updateCar(deltaTime) {
         car.verticalOffset +=
             car.verticalVelocity * deltaTime * PIXELS_PER_METRE;
 
-        // Player controls apply torque to the car.
         const rotationInput =
             Number(braking) - Number(accelerating);
 
@@ -355,7 +394,6 @@ function updateCar(deltaTime) {
                 angularAcceleration * deltaTime;
         }
 
-        // Angular drag.
         car.angularVelocity *= Math.exp(-0.35 * deltaTime);
 
         car.angularVelocity = Math.max(
@@ -373,6 +411,7 @@ function updateCar(deltaTime) {
 
         // Landing.
         if (car.verticalOffset <= 0) {
+            const impactSpeed = Math.abs(car.verticalVelocity);
             car.verticalOffset = 0;
 
             const landingAngle = Math.atan2(
@@ -380,10 +419,7 @@ function updateCar(deltaTime) {
                 Math.cos(car.angle - Math.atan(currentSlope))
             );
 
-            if (
-                Math.abs(landingAngle) >
-                MAX_LANDING_ANGLE
-            ) {
+            if (Math.abs(landingAngle) > MAX_LANDING_ANGLE) {
                 finishGame("You crashed on landing!");
                 return;
             }
@@ -391,41 +427,44 @@ function updateCar(deltaTime) {
             car.grounded = true;
             car.verticalVelocity = 0;
             car.angularVelocity *= 0.35;
+
+            // Convert impact speed into a downward suspension compression impulse.
+            car.landingBounceVelocity += Math.min(impactSpeed * 14, 140);
         }
     } else {
         car.angle = Math.atan(currentSlope);
         car.verticalVelocity = 0;
     }
 
-    // Suspension spring and damping.
+    // Proper spring-damper integration (acceleration -> velocity -> displacement).
     if (car.grounded) {
-        const springForce =
-            -SUSPENSION_STIFFNESS *
-            (car.suspension / PIXELS_PER_METRE);
+        const bounceMetres = car.landingBounce / PIXELS_PER_METRE;
+        const bounceVelMetres = car.landingBounceVelocity / PIXELS_PER_METRE;
 
-        const dampingForce =
-            -SUSPENSION_DAMPING *
-            (car.landingBounce / PIXELS_PER_METRE);
+        const springAccel = -(SUSPENSION_STIFFNESS / CAR_MASS) * bounceMetres;
+        const dampingAccel = -(SUSPENSION_DAMPING / CAR_MASS) * bounceVelMetres;
 
-        const suspensionAcceleration =
-            (springForce + dampingForce) / CAR_MASS;
+        car.landingBounceVelocity +=
+            (springAccel + dampingAccel) * deltaTime * PIXELS_PER_METRE;
 
-        car.landingBounce +=
-            suspensionAcceleration *
-            deltaTime *
-            PIXELS_PER_METRE;
+        car.landingBounce += car.landingBounceVelocity * deltaTime;
 
-        car.landingBounce *= Math.exp(-3 * deltaTime);
+        // Clamp extreme displacement so it stays visually grounded.
+        car.landingBounce = Math.max(-18, Math.min(18, car.landingBounce));
 
-        car.suspension =
+        const roadTextureVibration =
             Math.sin(distance * 0.035) *
             Math.min(Math.abs(speed) / MAX_SPEED, 1) *
-            3 -
-            car.landingBounce;
+            2.2;
+
+        car.suspension = roadTextureVibration + car.landingBounce;
+    } else {
+        car.landingBounceVelocity *= Math.exp(-4 * deltaTime);
+        car.landingBounce *= Math.exp(-4 * deltaTime);
+        car.suspension = car.landingBounce;
     }
 
     checkPickups();
-    checkRocks();
 
     if (distance >= 3000) {
         finishGame("You reached the end of Green Hills!");
@@ -434,6 +473,7 @@ function updateCar(deltaTime) {
 
 function checkPickups() {
     const carGround = terrainHeight(car.x);
+    const carCenterY = carGround - 42 - car.verticalOffset;
 
     coinPositions.forEach((x, index) => {
         if (collectedCoins.has(index)) {
@@ -441,11 +481,10 @@ function checkPickups() {
         }
 
         const coinY = terrainHeight(x) - 65;
+        const dx = car.x - x;
+        const dy = carCenterY - coinY;
 
-        if (
-            Math.abs(car.x - x) < 28 &&
-            Math.abs(carGround - 65 - coinY) < 38
-        ) {
+        if (Math.hypot(dx, dy) < 44) {
             collectedCoins.add(index);
             coins += 1;
             sessionCoins += 1;
@@ -460,11 +499,10 @@ function checkPickups() {
         }
 
         const pickupY = terrainHeight(x) - 65;
+        const dx = car.x - x;
+        const dy = carCenterY - pickupY;
 
-        if (
-            Math.abs(car.x - x) < 32 &&
-            Math.abs(carGround - 65 - pickupY) < 42
-        ) {
+        if (Math.hypot(dx, dy) < 48) {
             collectedFuel.add(index);
 
             const previousFuel = fuel;
@@ -503,8 +541,6 @@ function updateFuelEffects(deltaTime) {
         fuelEffects.shift();
     }
 }
-
-
 
 function drawBackground() {
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
@@ -1001,6 +1037,7 @@ function gameLoop(timestamp) {
     }
 }
 
+
 function startGame() {
     if (running) {
         return;
@@ -1010,6 +1047,9 @@ function startGame() {
     furthestDistance = 0;
     speed = 0;
     gameTime = 0;
+
+    brakeHoldTimer = 0;
+    landingGraceTimer = 0;
 
     sessionCoins = 0;
     sessionStartingBest = bestDistance;
@@ -1029,6 +1069,7 @@ function startGame() {
     car.verticalVelocity = 0;
     car.verticalOffset = 0;
     car.landingBounce = 0;
+    car.landingBounceVelocity = 0;
     car.suspension = 0;
     car.previousSlope = terrainSlope(car.x);
     car.y = terrainHeight(car.x);
