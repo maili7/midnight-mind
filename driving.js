@@ -581,6 +581,7 @@ function drawBackground() {
     }
 }
 
+
 function drawCar() {
     const groundY = terrainHeight(car.x);
 
@@ -598,11 +599,17 @@ function drawCar() {
 
     ctx.save();
 
-    ctx.translate(car.x, carY + bodyBounce);
+    ctx.translate(
+        car.x,
+        carY + bodyBounce
+    );
+
+    // Follow the actual road gradient.
     ctx.rotate(car.angle);
 
+    // Ground shadow becomes smaller as the car jumps.
     const shadowScale = Math.max(
-        0.45,
+        0.35,
         1 - Math.abs(car.verticalOffset) / 180
     );
 
@@ -621,6 +628,7 @@ function drawCar() {
 
     ctx.fill();
 
+    // Draw the car.
     if (
         carImage.complete &&
         carImage.naturalWidth > 0
