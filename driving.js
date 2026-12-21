@@ -154,7 +154,30 @@ const hillPoints = [
     { x: 830, y: 416 },
     { x: 880, y: 414 },
     { x: 920, y: 407 },
-    { x: 960, y: 394 }
+    { x: 960, y: 394 },
+    { x: 1000, y: 380 },
+    { x: 1040, y: 365 },
+    { x: 1090, y: 395 },
+    { x: 1140, y: 430 },
+    { x: 1180, y: 438 },
+    { x: 1220, y: 390 },
+    { x: 1260, y: 320 },
+    { x: 1300, y: 290 },
+    { x: 1340, y: 330 },
+    { x: 1380, y: 410 },
+    { x: 1420, y: 430 },
+    { x: 1460, y: 370 },
+    { x: 1500, y: 300 },
+    { x: 1540, y: 315 },
+    { x: 1580, y: 400 },
+    { x: 1620, y: 420 },
+    { x: 1660, y: 350 },
+    { x: 1700, y: 280 },
+    { x: 1740, y: 300 },
+    { x: 1780, y: 390 },
+    { x: 1820, y: 430 },
+    { x: 1860, y: 360 },
+    { x: 1900, y: 330 }
 ];
 
 const collectedCoins = new Set();
@@ -169,20 +192,41 @@ const fuelPositions = [
     520, 820
 ];
 
-const rockPositions = [
-    440, 700, 900
+const logs = [
+    {
+        x: 1180,
+        radius: 18,
+        angle: 0,
+        angularVelocity: 0,
+        displacement: 0,
+        velocity: 0
+    },
+    {
+        x: 1390,
+        radius: 22,
+        angle: 0,
+        angularVelocity: 0,
+        displacement: 0,
+        velocity: 0
+    },
+    {
+        x: 1530,        
+        radius: 20,
+        angle: 0,
+        angularVelocity: 0,
+        displacement: 0,
+        velocity: 0
+    }
 ];
 
 function terrainHeight(x) {
-    const safeX = Math.max(0, Math.min(x, WIDTH));
-
     for (let i = 0; i < hillPoints.length - 1; i++) {
         const left = hillPoints[i];
         const right = hillPoints[i + 1];
 
-        if (safeX >= left.x && safeX <= right.x) {
+        if (x >= left.x && x <= right.x) {
             const progress =
-                (safeX - left.x) / (right.x - left.x);
+                (x - left.x) / (right.x - left.x);
 
             return left.y +
                 (right.y - left.y) * progress;
@@ -212,16 +256,7 @@ function landingRoadAngle(x) {
 }
 
 function trackPosition() {
-    const START_X = 190;
-    const END_X = WIDTH - 95;
-    const ROAD_LENGTH = 3000;
-
-    const progress = Math.min(
-        distance / ROAD_LENGTH,
-        1
-    );
-
-    return START_X + (END_X - START_X) * progress;
+    return 190;
 }
 
 function updateCar(deltaTime) {
@@ -296,7 +331,8 @@ function updateCar(deltaTime) {
         Math.abs(speedMS);
 
     // Apply the slope's gravitational force.
-    const slope = terrainSlope(car.x);
+    const worldX = distance * 0.46 + car.x;
+    const slope = terrainSlope(worldX);
     const slopeAngle = Math.atan(slope);
 
     if (car.grounded) {
@@ -363,7 +399,7 @@ function updateCar(deltaTime) {
 
     car.x = trackPosition();
 
-    const currentSlope = terrainSlope(car.x);
+    const currentSlope = terrainSlope(worldX);
     const slopeChange = currentSlope - car.previousSlope;
 
     car.previousSlope = currentSlope;
@@ -433,7 +469,7 @@ function updateCar(deltaTime) {
             const impactSpeed = Math.abs(car.verticalVelocity);
             car.verticalOffset = 0;
 
-            const roadAngle = landingRoadAngle(car.x);
+            const roadAngle = landingRoadAngle(worldX);
             const landingAngle = Math.atan2(
                 Math.sin(car.angle - roadAngle),
                 Math.cos(car.angle - roadAngle)
@@ -465,7 +501,7 @@ function updateCar(deltaTime) {
 
                 flipEffects.push({
                     x: car.x,
-                    y: terrainHeight(car.x) - 95,
+                    y: terrainHeight(worldX) - 95,
                     age: 0,
                     label: `${completedFlips > 1 ? completedFlips + "x " : ""}${flipType} +${bonus}`
                 });
@@ -517,6 +553,7 @@ function updateCar(deltaTime) {
         car.suspension = car.landingBounce;
     }
 
+    checkLogs(deltaTime);
     checkPickups();
 
     if (distance >= 3000) {
@@ -525,7 +562,8 @@ function updateCar(deltaTime) {
 }
 
 function checkPickups() {
-    const carGround = terrainHeight(car.x);
+    const worldX = distance * 0.46 + car.x;
+    const carGround = terrainHeight(worldX);
     const carCenterY = carGround - 42 - car.verticalOffset;
 
     coinPositions.forEach((x, index) => {
@@ -534,7 +572,7 @@ function checkPickups() {
         }
 
         const coinY = terrainHeight(x) - 65;
-        const dx = car.x - x;
+        const dx = worldX - x;
         const dy = carCenterY - coinY;
 
         if (Math.hypot(dx, dy) < 44) {
@@ -552,7 +590,7 @@ function checkPickups() {
         }
 
         const pickupY = terrainHeight(x) - 65;
-        const dx = car.x - x;
+        const dx = worldX - x;
         const dy = carCenterY - pickupY;
 
         if (Math.hypot(dx, dy) < 48) {
@@ -562,7 +600,7 @@ function checkPickups() {
             fuel = Math.min(MAX_FUEL, fuel + 40);
 
             fuelEffects.push({
-                x,
+                x: x - distance * 0.46,
                 y: pickupY,
                 age: 0,
                 restored: Math.round(fuel - previousFuel)
@@ -571,13 +609,61 @@ function checkPickups() {
     });
 }
 
-function checkRocks() {
-    rockPositions.forEach(x => {
-        if (
-            car.grounded &&
-            Math.abs(car.x - x) < 30
-        ) {
-            finishGame("You crashed into a rock!");
+function checkLogs(deltaTime) {
+    const worldX = distance * 0.46 + car.x;
+
+    logs.forEach(log => {
+        const logWorldX = log.x + log.displacement;
+        const dx = worldX - logWorldX;
+        const contactDistance = 58 + log.radius;
+
+        if (car.grounded && Math.abs(dx) < contactDistance) {
+            const contactStrength =
+                1 - Math.abs(dx) / contactDistance;
+
+            // Wheel force rotates the log.
+            const wheelForce = Math.abs(speed);
+
+            log.angularVelocity +=
+                wheelForce * 0.035 *
+                contactStrength * deltaTime;
+
+            log.angularVelocity *= Math.exp(-1.8 * deltaTime);
+            log.angle += log.angularVelocity * deltaTime;
+
+            // The log can shift, but cannot escape its trap position.
+            const rollForce =
+                Math.sign(speed) *
+                wheelForce * 0.08 *
+                contactStrength;
+
+            log.velocity += rollForce * deltaTime;
+            log.velocity *= Math.exp(-2.5 * deltaTime);
+
+            log.displacement += log.velocity * deltaTime;
+            log.displacement = Math.max(
+                -25,
+                Math.min(25, log.displacement)
+            );
+
+            // Resistance makes climbing over the log difficult.
+            const resistance =
+                (3 + wheelForce * 0.3) *
+                contactStrength;
+
+            speed *= Math.exp(-resistance * deltaTime);
+
+            // Extra fuel is consumed while the engine struggles.
+            if (accelerating && fuel > 0) {
+                fuel = Math.max(
+                    0,
+                    fuel - 7 * contactStrength * deltaTime
+                );
+            }
+        } else {
+            log.angularVelocity *= Math.exp(-2.5 * deltaTime);
+            log.velocity *= Math.exp(-2.5 * deltaTime);
+            log.angle += log.angularVelocity * deltaTime;
         }
     });
 }
@@ -607,94 +693,116 @@ function updateFlipEffects(deltaTime) {
 
 function drawBackground() {
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
-    console.log(
-        "Background:",
-        backgroundImage.naturalWidth,
-        backgroundImage.naturalHeight,
-        "Road:",
-        roadImage.naturalWidth,
-        roadImage.naturalHeight
-    );
 
-    // Draw the scenery in the upper region.
-    if (
-        backgroundImage.complete &&
-        backgroundImage.naturalWidth > 0
-    ) {
-        ctx.save();
+    const scroll = ((distance * 0.46) % WIDTH + WIDTH) % WIDTH;
 
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(WIDTH, 0);
+    // Draw both image layers using the same scrolling positions.
+    for (let tile = -1; tile <= 1; tile++) {
+        const offsetX = tile * WIDTH - scroll;
 
-        ctx.lineTo(960, 340);
-        ctx.lineTo(870, 355);
-        ctx.lineTo(760, 390);
-        ctx.lineTo(600, 378);
-        ctx.lineTo(500, 350);
-        ctx.lineTo(390, 335);
-        ctx.lineTo(300, 364);
-        ctx.lineTo(180, 353);
-        ctx.lineTo(0, 342);
+        // Background scenery.
+        if (
+            backgroundImage.complete &&
+            backgroundImage.naturalWidth > 0
+        ) {
+            ctx.save();
+            ctx.translate(offsetX, 0);
 
-        ctx.closePath();
-        ctx.clip();
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(WIDTH, 0);
 
-        ctx.drawImage(
-            backgroundImage,
-            0,
-            0,
-            WIDTH,
-            HEIGHT
-        );
+            ctx.lineTo(960, 340);
+            ctx.lineTo(870, 355);
+            ctx.lineTo(760, 390);
+            ctx.lineTo(600, 378);
+            ctx.lineTo(500, 350);
+            ctx.lineTo(390, 335);
+            ctx.lineTo(300, 364);
+            ctx.lineTo(180, 353);
+            ctx.lineTo(0, 342);
 
-        ctx.restore();
-    }
+            ctx.closePath();
+            ctx.clip();
 
-    // Draw the road and soil over the lower region.
-    if (
-        roadImage.complete &&
-        roadImage.naturalWidth > 0
-    ) {
-        ctx.save();
+            ctx.drawImage(
+                backgroundImage,
+                0,
+                0,
+                WIDTH,
+                HEIGHT
+            );
 
-        ctx.beginPath();
-        ctx.moveTo(0, 342);
-        ctx.lineTo(180, 353);
-        ctx.lineTo(300, 364);
-        ctx.lineTo(390, 335);
-        ctx.lineTo(500, 350);
-        ctx.lineTo(600, 378);
-        ctx.lineTo(760, 390);
-        ctx.lineTo(870, 355);
-        ctx.lineTo(960, 340);
+            ctx.restore();
+        }
 
-        ctx.lineTo(WIDTH, HEIGHT);
-        ctx.lineTo(0, HEIGHT);
+        // Road and soil — same movement as the background.
+        if (
+            roadImage.complete &&
+            roadImage.naturalWidth > 0
+        ) {
+            ctx.save();
+            ctx.translate(offsetX, 0);
 
-        ctx.closePath();
-        ctx.clip();
+            ctx.beginPath();
+            ctx.moveTo(0, 342);
+            ctx.lineTo(180, 353);
+            ctx.lineTo(300, 364);
+            ctx.lineTo(390, 335);
+            ctx.lineTo(500, 350);
+            ctx.lineTo(600, 378);
+            ctx.lineTo(760, 390);
+            ctx.lineTo(870, 355);
+            ctx.lineTo(960, 340);
 
-        ctx.drawImage(
-            roadImage,
-            0,
-            0,
-            WIDTH,
-            HEIGHT
-        );
+            ctx.lineTo(WIDTH, HEIGHT);
+            ctx.lineTo(0, HEIGHT);
 
-        ctx.restore();
+            ctx.closePath();
+            ctx.clip();
+
+            ctx.drawImage(
+                roadImage,
+                0,
+                0,
+                WIDTH,
+                HEIGHT
+            );
+
+            ctx.restore();
+        }
     }
 }
 
-
 function drawCar() {
-    const groundY = terrainHeight(car.x);
+    const groundY = terrainHeight(distance * 0.46 + car.x);
+
+    const worldX = distance * 0.46 + car.x;
+
+    let logImpact = 0;
+
+    logs.forEach(log => {
+        const logWorldX = log.x + log.displacement;
+        const dx = Math.abs(worldX - logWorldX);
+
+        if (dx < 65 + log.radius) {
+            const contact =
+                1 - dx / (65 + log.radius);
+
+            logImpact = Math.max(logImpact, contact);
+        }
+    });
+
+    const logJolt = car.grounded
+        ? Math.sin(gameTime * 22) * logImpact * 4
+        : 0;
 
     const carY =
         groundY -
         42 +
-        car.suspension -
+        car.suspension +
+        logImpact * 5 +
+        logJolt -
         car.verticalOffset;
 
     const bodyBounce = car.grounded
@@ -752,13 +860,20 @@ function drawCar() {
 }
 
 function drawCoins() {
+    const scroll = distance * 0.46;
+
     coinPositions.forEach((x, index) => {
         if (collectedCoins.has(index)) {
             return;
         }
 
+        const screenX = x - scroll;
         const y = terrainHeight(x) - 65;
         const pulse = Math.sin(gameTime * 4 + index) * 2;
+
+        if (screenX < -20 || screenX > WIDTH + 20) {
+            return;
+        }
 
         ctx.save();
 
@@ -767,7 +882,7 @@ function drawCoins() {
         ctx.shadowBlur = 12;
 
         ctx.beginPath();
-        ctx.arc(x, y + pulse, 10, 0, Math.PI * 2);
+        ctx.arc(screenX, y + pulse, 10, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.strokeStyle = "#fff1ad";
@@ -779,8 +894,16 @@ function drawCoins() {
 }
 
 function drawFuelPickups() {
+    const scroll = distance * 0.46;
+
     fuelPositions.forEach((x, index) => {
         if (collectedFuel.has(index)) {
+            return;
+        }
+
+        const screenX = x - scroll;
+
+        if (screenX < -30 || screenX > WIDTH + 30) {
             return;
         }
 
@@ -790,7 +913,7 @@ function drawFuelPickups() {
             Math.sin(gameTime * 3 + index) * 4;
 
         ctx.save();
-        ctx.translate(x, y);
+        ctx.translate(screenX, y);
 
         ctx.fillStyle = "#d94c37";
         ctx.strokeStyle = "#fff0b8";
@@ -806,6 +929,86 @@ function drawFuelPickups() {
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText("FUEL", 0, 1);
+
+        ctx.restore();
+    });
+}
+
+function drawLogs() {
+    const scroll = distance * 0.46;
+
+    logs.forEach(log => {
+        const screenX = log.x + log.displacement - scroll;
+
+        if (screenX < -100 || screenX > WIDTH + 100) {
+            return;
+        }
+
+        const groundY = terrainHeight(
+            log.x + log.displacement
+        );
+
+        ctx.save();
+        ctx.translate(
+            screenX,
+            groundY - log.radius + log.displacement
+        );
+        ctx.rotate(log.angle);
+
+        // Wooden log body.
+        ctx.fillStyle = "#76502f";
+        ctx.strokeStyle = "#422b1b";
+        ctx.lineWidth = 3;
+
+        ctx.beginPath();
+        ctx.roundRect(
+            -48,
+            -log.radius,
+            96,
+            log.radius * 2,
+            log.radius
+        );
+        ctx.fill();
+        ctx.stroke();
+
+        // Bark grooves.
+        ctx.strokeStyle = "#a77a48";
+        ctx.lineWidth = 3;
+
+        for (let groove = -30; groove <= 30; groove += 20) {
+            ctx.beginPath();
+            ctx.moveTo(groove, -log.radius + 4);
+            ctx.lineTo(groove + 5, log.radius - 4);
+            ctx.stroke();
+        }
+
+        // Visible cut end.
+        ctx.fillStyle = "#c69a63";
+        ctx.beginPath();
+        ctx.ellipse(
+            43,
+            0,
+            7,
+            log.radius - 3,
+            0,
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
+
+        ctx.strokeStyle = "#76502f";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(
+            43,
+            0,
+            4,
+            log.radius - 7,
+            0,
+            0,
+            Math.PI * 2
+        );
+        ctx.stroke();
 
         ctx.restore();
     });
@@ -1076,6 +1279,7 @@ function drawGame() {
     drawBackground();
     drawCoins();
     drawFuelPickups();
+    drawLogs();
     drawFuelEffects();
     drawFlipEffects();
     drawCar();
