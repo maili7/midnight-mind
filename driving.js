@@ -774,6 +774,82 @@ function drawBackground() {
     }
 }
 
+function drawWheel(x, y, rotation) {
+    ctx.save();
+
+    ctx.translate(x, y);
+    ctx.rotate(rotation);
+
+    // Tyre
+    ctx.fillStyle = "#17191d";
+    ctx.beginPath();
+    ctx.arc(0, 0, 19, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tyre tread
+    ctx.strokeStyle = "#343840";
+    ctx.lineWidth = 3;
+
+    for (let i = 0; i < 12; i++) {
+        ctx.rotate(Math.PI / 6);
+
+        ctx.beginPath();
+        ctx.moveTo(0, -15);
+        ctx.lineTo(0, -19);
+        ctx.stroke();
+    }
+
+    // Metal rim
+    ctx.fillStyle = "#b9bec8";
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#555b66";
+    ctx.beginPath();
+    ctx.arc(0, 0, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+}
+
+function drawSuspension(x, wheelY) {
+    ctx.save();
+
+    ctx.strokeStyle = "#555b63";
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+
+    // Upper suspension mount.
+    ctx.beginPath();
+    ctx.moveTo(x, -5);
+    ctx.lineTo(x, 5);
+    ctx.stroke();
+
+    // Suspension spring.
+    ctx.strokeStyle = "#d5a64b";
+    ctx.lineWidth = 3;
+
+    ctx.beginPath();
+    ctx.moveTo(x, 5);
+
+    const springLength = wheelY - 19;
+    const coils = 6;
+
+    for (let i = 1; i <= coils; i++) {
+        const progress = i / coils;
+
+        ctx.lineTo(
+            x + (i % 2 === 0 ? -5 : 5),
+            5 + springLength * progress
+        );
+    }
+
+    ctx.stroke();
+
+    ctx.restore();
+}
+
 function drawCar() {
     const groundY = terrainHeight(distance * 0.46 + car.x);
 
@@ -855,6 +931,36 @@ function drawCar() {
             90
         );
     }
+
+    // Draw suspension between chassis and wheels.
+const suspensionMovement = car.suspension;
+
+drawSuspension(
+    -31,
+    28 + suspensionMovement
+);
+
+drawSuspension(
+    31,
+    28 + suspensionMovement
+);
+    
+    // Hide the original painted wheels.
+    ctx.fillStyle = "#17191d";
+
+    ctx.beginPath();
+    ctx.arc(-31, 28 + suspensionMovement, 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(31, 28 + suspensionMovement, 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Draw independently rotating wheels.
+    const wheelRotation = distance * 0.46 / 19;
+
+    drawWheel(-31, 28 + suspensionMovement, wheelRotation);
+    drawWheel(31, 28 + suspensionMovement, wheelRotation);
 
     ctx.restore();
 }
