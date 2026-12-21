@@ -419,7 +419,7 @@ function updateCar(deltaTime) {
         car.airborneRotationAngle +=
             car.angularVelocity * deltaTime;
 
-        car.angle = car.airborneRotationAngle;
+        car.angle = car.airborneRotationAngle;       
         const angleStep = Math.atan2(
             Math.sin(car.angle - lastAirborneAngle),
             Math.cos(car.angle - lastAirborneAngle)
@@ -592,6 +592,16 @@ function updateFuelEffects(deltaTime) {
         fuelEffects[0].age >= 1.1
     ) {
         fuelEffects.shift();
+    }
+}
+
+function updateFlipEffects(deltaTime) {
+    for (let i = flipEffects.length - 1; i >= 0; i--) {
+        flipEffects[i].age += deltaTime;
+
+        if (flipEffects[i].age >= 1.8) {
+            flipEffects.splice(i, 1);
+        }
     }
 }
 
@@ -829,6 +839,40 @@ function drawFuelEffects() {
     }
 }
 
+function drawFlipEffects() {
+    for (const effect of flipEffects) {
+        const alpha = Math.max(
+            0,
+            1 - effect.age / 1.8
+        );
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        ctx.textAlign = "center";
+        ctx.font = "bold 24px Arial";
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "#17251b";
+        ctx.fillStyle = "#ffe36e";
+
+        const rise = effect.age * 38;
+
+        ctx.strokeText(
+            effect.label,
+            effect.x,
+            effect.y - rise
+        );
+
+        ctx.fillText(
+            effect.label,
+            effect.x,
+            effect.y - rise
+        );
+
+        ctx.restore();
+    }
+}
+
 function drawRuler() {
     const rulerLeft = 266;
     const rulerRight = 730;
@@ -1025,6 +1069,7 @@ function drawGame() {
     drawCoins();
     drawFuelPickups();
     drawFuelEffects();
+    drawFlipEffects();
     drawCar();
     drawHUD();
 }
@@ -1043,14 +1088,31 @@ function finishGame(reason) {
     const isNewRecord =
         finalDistance > sessionStartingBest;
 
+    const flipPoints = sessionFlipBonus;
+
     const finalScore =
-        finalDistance + sessionCoins * 50;
+        finalDistance +
+        sessionCoins * 50 +
+        flipPoints;
 
     resultDistance.textContent =
         `${finalDistance} m`;
 
     resultCoins.textContent = sessionCoins;
     resultScore.textContent = finalScore;
+    
+        const resultFlipBreakdown =
+        document.getElementById("resultFlipBreakdown") ||
+        (() => {
+            const el = document.createElement("div");
+            el.id = "resultFlipBreakdown";
+            el.className = "flip-breakdown";
+            resultScore.insertAdjacentElement("afterend", el);
+            return el;
+        })();
+
+    resultFlipBreakdown.textContent =
+        `Backflips: ${sessionBackflips} | Frontflips: ${sessionFrontflips} | Flip bonus: ${flipPoints}`;
 
     resultBest.textContent =
         `${bestDistance} m`;
@@ -1083,13 +1145,13 @@ function gameLoop(timestamp) {
 
     updateCar(deltaTime);
     updateFuelEffects(deltaTime);
+    updateFlipEffects(deltaTime);
     drawGame();
 
     if (running) {
         requestAnimationFrame(gameLoop);
     }
 }
-
 
 function startGame() {
     if (running) {
