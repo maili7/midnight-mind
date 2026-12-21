@@ -82,12 +82,12 @@ const NITRO_RECHARGE = 8;
 const CAR_MASS = 650;
 const CAR_MOMENT_OF_INERTIA = 1500;
 
-const MAX_SPEED = 42;
+const MAX_SPEED = 41.67;
 const MAX_REVERSE_SPEED = 12;
 
-const ENGINE_FORCE = 5200;
-const BRAKE_FORCE = 8500;
-const ROLLING_RESISTANCE = 180;
+const ENGINE_FORCE = 14500;
+const BRAKE_FORCE = 11500;
+const ROLLING_RESISTANCE = 160;
 const AIR_DRAG = 0.42;
 
 const GRAVITY = 9.81;
@@ -607,6 +607,14 @@ function updateFlipEffects(deltaTime) {
 
 function drawBackground() {
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
+    console.log(
+        "Background:",
+        backgroundImage.naturalWidth,
+        backgroundImage.naturalHeight,
+        "Road:",
+        roadImage.naturalWidth,
+        roadImage.naturalHeight
+    );
 
     // Draw the scenery in the upper region.
     if (
@@ -981,7 +989,7 @@ function drawSpeedometer() {
 
     const speedRatio = Math.min(
         Math.abs(speed) /
-        (MAX_SPEED * NITRO_SPEED_MULTIPLIER),
+        MAX_SPEED,
         1
     );
 
