@@ -77,34 +77,39 @@ const MAX_NITRO = 100;
 const NITRO_CONSUMPTION = 35;
 const NITRO_RECHARGE = 8;
 
-// CAR PHYSICS — SI UNITS (metres, seconds, kilograms)
+// ACTIVE VEHICLE — LOADED FROM GARAGE
 
-const CAR_MASS = 650;
-const CAR_MOMENT_OF_INERTIA = 1500;
+const selectedCar = getSelectedCar();
+const activeCarStats = getTunedCarStats(selectedCar.id);
 
-const MAX_SPEED = 41.67;
-const MAX_REVERSE_SPEED = 12;
+// CAR PHYSICS — SI UNITS
 
-const ENGINE_FORCE = 14500;
-const BRAKE_FORCE = 11500;
-const ROLLING_RESISTANCE = 160;
-const AIR_DRAG = 0.42;
+const CAR_MASS = activeCarStats.mass;
+const CAR_MOMENT_OF_INERTIA = activeCarStats.momentOfInertia;
+
+const MAX_SPEED = activeCarStats.maxSpeed;
+const MAX_REVERSE_SPEED = activeCarStats.maxReverseSpeed;
+
+const ENGINE_FORCE = activeCarStats.engineForce;
+const BRAKE_FORCE = activeCarStats.brakeForce;
+const ROLLING_RESISTANCE = activeCarStats.rollingResistance;
+const AIR_DRAG = activeCarStats.airDrag;
 
 const GRAVITY = 9.81;
 
-// Suspension (pixel-space arcade tuning)
-const SUSPENSION_STIFFNESS = 2600;
-const SUSPENSION_DAMPING = 920;
+// Suspension
+const SUSPENSION_STIFFNESS = activeCarStats.suspensionStiffness;
+const SUSPENSION_DAMPING = activeCarStats.suspensionDamping;
 
 // Airborne rotation
-const AIR_TORQUE = 1800;
-const MAX_AIR_ROTATION_SPEED = 7;
+const AIR_TORQUE = activeCarStats.airTorque;
+const MAX_AIR_ROTATION_SPEED = activeCarStats.maxAirRotationSpeed;
 
 // Landing
 const MAX_LANDING_ANGLE = 0.95;
 
 // Nitro
-const NITRO_SPEED_MULTIPLIER = 1.6;
+const NITRO_SPEED_MULTIPLIER = activeCarStats.nitroMultiplier;
 
 let accelerating = false;
 let braking = false;
