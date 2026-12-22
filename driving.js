@@ -274,10 +274,6 @@ function updateCar(deltaTime) {
 
         brakeHoldTimer = 0;
     }
-    
-    if (!car.grounded) {
-        brakeHoldTimer = 0;
-    }    
 
     const boosting =
         nitroActive &&
@@ -364,12 +360,12 @@ function updateCar(deltaTime) {
     }
 
     // Fuel consumption.
-    if (Math.abs(speed) > 0.1) {
-        fuel = Math.max(
-            0,
-            fuel - FUEL_CONSUMPTION * deltaTime
-        );
-    }
+if (car.grounded && Math.abs(speed) > 0.1) {
+    fuel = Math.max(
+        0,
+        fuel - FUEL_CONSUMPTION * deltaTime
+    );
+}
 
     if (fuel <= 0) {
         speed = 0;
@@ -1057,7 +1053,7 @@ function drawLogs() {
         ctx.save();
         ctx.translate(
             screenX,
-            groundY - log.radius + log.displacement
+            groundY - log.radius
         );
         ctx.rotate(log.angle);
 
