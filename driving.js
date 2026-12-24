@@ -130,20 +130,6 @@ function applySelectedCar() {
     NITRO_SPEED_MULTIPLIER = activeCarStats.nitroMultiplier;
 }
 
-// Suspension
-const SUSPENSION_STIFFNESS = activeCarStats.suspensionStiffness;
-const SUSPENSION_DAMPING = activeCarStats.suspensionDamping;
-
-// Airborne rotation
-const AIR_TORQUE = activeCarStats.airTorque;
-const MAX_AIR_ROTATION_SPEED = activeCarStats.maxAirRotationSpeed;
-
-// Landing
-const MAX_LANDING_ANGLE = 0.95;
-
-// Nitro
-const NITRO_SPEED_MULTIPLIER = activeCarStats.nitroMultiplier;
-
 let accelerating = false;
 let braking = false;
 let nitroActive = false;
