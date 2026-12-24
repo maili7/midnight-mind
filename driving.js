@@ -1,5 +1,5 @@
 const canvas = document.getElementById("gameCanvas");
-const ctx = canvas.getContext("3d");
+const ctx = canvas.getContext("2d");
 
 const gameOverlay = document.getElementById("gameOverlay");
 const startScreen = document.getElementById("startScreen");
@@ -38,6 +38,10 @@ const carImage = new Image();
 
 function loadSelectedCarImage() {
     const selectedCar = getSelectedCar();
+
+    if (carImage.src.endsWith(selectedCar.image)) {
+        return;
+    }
 
     carImage.src = selectedCar.image;
 }
@@ -85,24 +89,46 @@ const NITRO_CONSUMPTION = 35;
 const NITRO_RECHARGE = 8;
 
 // ACTIVE VEHICLE — LOADED FROM GARAGE
-
-const selectedCar = getSelectedCar();
-const activeCarStats = getTunedCarStats(selectedCar.id);
+let selectedCar = getSelectedCar();
+let activeCarStats = getTunedCarStats(selectedCar.id);
 
 // CAR PHYSICS — SI UNITS
-
-const CAR_MASS = activeCarStats.mass;
-const CAR_MOMENT_OF_INERTIA = activeCarStats.momentOfInertia;
-
-const MAX_SPEED = activeCarStats.maxSpeed;
-const MAX_REVERSE_SPEED = activeCarStats.maxReverseSpeed;
-
-const ENGINE_FORCE = activeCarStats.engineForce;
-const BRAKE_FORCE = activeCarStats.brakeForce;
-const ROLLING_RESISTANCE = activeCarStats.rollingResistance;
-const AIR_DRAG = activeCarStats.airDrag;
-
+let CAR_MASS = activeCarStats.mass;
+let CAR_MOMENT_OF_INERTIA = activeCarStats.momentOfInertia;
+let MAX_SPEED = activeCarStats.maxSpeed;
+let MAX_REVERSE_SPEED = activeCarStats.maxReverseSpeed;
+let ENGINE_FORCE = activeCarStats.engineForce;
+let BRAKE_FORCE = activeCarStats.brakeForce;
+let ROLLING_RESISTANCE = activeCarStats.rollingResistance;
+let AIR_DRAG = activeCarStats.airDrag;
 const GRAVITY = 9.81;
+let SUSPENSION_STIFFNESS = activeCarStats.suspensionStiffness;
+let SUSPENSION_DAMPING = activeCarStats.suspensionDamping;
+let AIR_TORQUE = activeCarStats.airTorque;
+let MAX_AIR_ROTATION_SPEED = activeCarStats.maxAirRotationSpeed;
+const MAX_LANDING_ANGLE = 0.95;
+let NITRO_SPEED_MULTIPLIER = activeCarStats.nitroMultiplier;
+
+function applySelectedCar() {
+    selectedCar = getSelectedCar();
+    activeCarStats = getTunedCarStats(selectedCar.id);
+
+    carImage.src = selectedCar.image;
+
+    CAR_MASS = activeCarStats.mass;
+    CAR_MOMENT_OF_INERTIA = activeCarStats.momentOfInertia;
+    MAX_SPEED = activeCarStats.maxSpeed;
+    MAX_REVERSE_SPEED = activeCarStats.maxReverseSpeed;
+    ENGINE_FORCE = activeCarStats.engineForce;
+    BRAKE_FORCE = activeCarStats.brakeForce;
+    ROLLING_RESISTANCE = activeCarStats.rollingResistance;
+    AIR_DRAG = activeCarStats.airDrag;
+    SUSPENSION_STIFFNESS = activeCarStats.suspensionStiffness;
+    SUSPENSION_DAMPING = activeCarStats.suspensionDamping;
+    AIR_TORQUE = activeCarStats.airTorque;
+    MAX_AIR_ROTATION_SPEED = activeCarStats.maxAirRotationSpeed;
+    NITRO_SPEED_MULTIPLIER = activeCarStats.nitroMultiplier;
+}
 
 // Suspension
 const SUSPENSION_STIFFNESS = activeCarStats.suspensionStiffness;
@@ -1483,6 +1509,8 @@ function startGame() {
     if (running) {
         return;
     }
+
+    applySelectedCar();
 
     distance = 0;
     furthestDistance = 0;
