@@ -1,5 +1,5 @@
 const canvas = document.getElementById("gameCanvas");
-const ctx = canvas.getContext("2d");
+const ctx = canvas.getContext("3d");
 
 const gameOverlay = document.getElementById("gameOverlay");
 const startScreen = document.getElementById("startScreen");
