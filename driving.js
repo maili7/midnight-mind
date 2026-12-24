@@ -794,45 +794,6 @@ function drawBackground() {
     }
 }
 
-function drawWheel(x, y, rotation) {
-    ctx.save();
-
-    ctx.translate(x, y);
-    ctx.rotate(rotation);
-
-    // Tyre
-    ctx.fillStyle = "#17191d";
-    ctx.beginPath();
-    ctx.arc(0, 0, 19, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Tyre tread
-    ctx.strokeStyle = "#343840";
-    ctx.lineWidth = 3;
-
-    for (let i = 0; i < 12; i++) {
-        ctx.rotate(Math.PI / 6);
-
-        ctx.beginPath();
-        ctx.moveTo(0, -15);
-        ctx.lineTo(0, -19);
-        ctx.stroke();
-    }
-
-    // Metal rim
-    ctx.fillStyle = "#b9bec8";
-    ctx.beginPath();
-    ctx.arc(0, 0, 10, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#555b66";
-    ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
-}
-
 function drawSuspension(x, wheelY) {
     ctx.save();
 
@@ -850,21 +811,23 @@ function drawSuspension(x, wheelY) {
     ctx.strokeStyle = "#d5a64b";
     ctx.lineWidth = 3;
 
-    ctx.beginPath();
-    ctx.moveTo(x, 5);
-
-    const springLength = wheelY - 19;
+    const springStart = 5;
+    const springLength = Math.max(8, wheelY - selectedCar.wheelRadius - springStart);
     const coils = 6;
+
+    ctx.beginPath();
+    ctx.moveTo(x, springStart);
 
     for (let i = 1; i <= coils; i++) {
         const progress = i / coils;
 
         ctx.lineTo(
             x + (i % 2 === 0 ? -5 : 5),
-            5 + springLength * progress
+            springStart + springLength * progress
         );
     }
 
+    ctx.lineTo(x, wheelY - selectedCar.wheelRadius);
     ctx.stroke();
 
     ctx.restore();
@@ -895,7 +858,7 @@ function drawCar() {
 
     const carY =
         groundY -
-        42 +
+        selectedCar.wheelY +
         car.suspension +
         logImpact * 5 +
         logJolt -
@@ -929,7 +892,7 @@ function drawCar() {
     ctx.ellipse(
         0,
         28 + car.verticalOffset * 0.12,
-        62 * shadowScale,
+        (selectedCar.wheelBase / 2 + selectedCar.wheelRadius) * shadowScale,
         9 * shadowScale,
         0,
         0,
@@ -938,49 +901,33 @@ function drawCar() {
 
     ctx.fill();
 
-    // Draw the car.
+    // Draw the selected car using its individual dimensions.
     if (
         carImage.complete &&
         carImage.naturalWidth > 0
     ) {
         ctx.drawImage(
             carImage,
-            -65,
-            -65,
-            130,
-            90
+            -selectedCar.bodyWidth / 2,
+            selectedCar.wheelY - selectedCar.bodyHeight - 3,
+            selectedCar.bodyWidth,
+            selectedCar.bodyHeight
         );
     }
 
-    // Draw suspension between chassis and wheels.
-const suspensionMovement = car.suspension;
+    // Draw suspension at the selected car's wheel positions.
+    const suspensionMovement = car.suspension;
+    const halfWheelBase = selectedCar.wheelBase / 2;
 
-drawSuspension(
-    -31,
-    28 + suspensionMovement
-);
+    drawSuspension(
+        -halfWheelBase,
+        selectedCar.wheelY + suspensionMovement
+    );
 
-drawSuspension(
-    31,
-    28 + suspensionMovement
-);
-    
-    // Hide the original painted wheels.
-    ctx.fillStyle = "#17191d";
-
-    ctx.beginPath();
-    ctx.arc(-31, 28 + suspensionMovement, 20, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.arc(31, 28 + suspensionMovement, 20, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Draw independently rotating wheels.
-    const wheelRotation = distance * 0.46 / 19;
-
-    drawWheel(-31, 28 + suspensionMovement, wheelRotation);
-    drawWheel(31, 28 + suspensionMovement, wheelRotation);
+    drawSuspension(
+        halfWheelBase,
+        selectedCar.wheelY + suspensionMovement
+    );
 
     ctx.restore();
 }
