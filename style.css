@@ -579,3 +579,119 @@ body.full-game-page {
         font-size: 12px;
     }
 }
+
+/* =========================
+   MIDNIGHT MIND GARAGE
+========================= */
+
+.garage-section {
+    width: 100%;
+    margin: 45px auto;
+    padding: 30px;
+    background: #17231c;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+}
+
+.garage-heading {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.garage-heading h2 {
+    color: #f4f0df;
+    font-size: 32px;
+    margin: 8px 0;
+}
+
+.garage-heading h2 span {
+    color: #d5a64b;
+}
+
+.garage-balance {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 220px;
+    margin: 0 auto 25px;
+    padding: 12px 18px;
+    background: #26382c;
+    border-radius: 12px;
+    color: #f4f0df;
+}
+
+.garage-balance strong {
+    color: #e7bd62;
+    font-size: 20px;
+}
+
+.garage-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 18px;
+}
+
+.garage-car {
+    padding: 16px;
+    background: #202e25;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 15px;
+    text-align: center;
+}
+
+.garage-car img {
+    width: 100%;
+    height: 105px;
+    object-fit: contain;
+    margin-bottom: 10px;
+}
+
+.garage-car h3 {
+    color: #f4f0df;
+    margin: 5px 0;
+}
+
+.garage-car p {
+    color: #b8c2b9;
+    font-size: 13px;
+}
+
+.garage-car button {
+    width: 100%;
+    margin-top: 12px;
+    padding: 11px;
+    border: none;
+    border-radius: 9px;
+    background: #d5a64b;
+    color: #172019;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.garage-car button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.garage-car.selected {
+    border: 2px solid #d5a64b;
+}
+
+@media (max-width: 600px) {
+    .garage-section {
+        padding: 18px;
+    }
+
+    .garage-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .garage-car {
+        padding: 10px;
+    }
+
+    .garage-car img {
+        height: 75px;
+    }
+}
