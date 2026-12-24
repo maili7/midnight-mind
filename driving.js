@@ -35,7 +35,14 @@ const roadImage = new Image();
 roadImage.src = "images/green-hills-road.png";
 
 const carImage = new Image();
-carImage.src = "images/red-car.png";
+
+function loadSelectedCarImage() {
+    const selectedCar = getSelectedCar();
+
+    carImage.src = selectedCar.image;
+}
+
+loadSelectedCarImage();
 
 backgroundImage.onload = () => drawGame();
 roadImage.onload = () => drawGame();
