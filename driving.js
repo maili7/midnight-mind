@@ -160,13 +160,25 @@ function terrainSlope(x) {
 }
 
 function landingRoadAngle(x) {
-    const halfWheelbase = 28;
-    const averagedSlope =
-        terrainSlope(x - halfWheelbase) * 0.25 +
-        terrainSlope(x) * 0.5 +
-        terrainSlope(x + halfWheelbase) * 0.25;
+    const halfBase = selectedCar.wheelBase / 2;
 
-    return Math.atan(averagedSlope);
+    const frontX =
+        x + Math.cos(car.angle) * halfBase;
+
+    const rearX =
+        x - Math.cos(car.angle) * halfBase;
+
+    const frontGroundY = terrainHeight(frontX);
+    const rearGroundY = terrainHeight(rearX);
+
+    const dx = frontX - rearX;
+    const dy = frontGroundY - rearGroundY;
+
+    if (Math.abs(dx) < 0.01) {
+        return Math.atan(terrainSlope(x));
+    }
+
+    return Math.atan2(dy, dx);
 }
 
 function trackPosition() {
@@ -247,6 +259,7 @@ function updateCar(deltaTime) {
 
     if (car.grounded) {
         acceleration -= GRAVITY * Math.sin(slopeAngle);
+
     }
 
     // Integrate acceleration into velocity.
@@ -431,7 +444,10 @@ if (car.grounded && Math.abs(speed) > 0.1) {
             car.landingBounceVelocity += Math.min(impactSpeed * 14, 140);
         }
     } else {
-        car.angle = Math.atan(currentSlope);
+        const targetLandingAngle = landingRoadAngle(worldX);
+
+        car.angle = targetLandingAngle;
+        car.airborneRotationAngle = targetLandingAngle;
         car.verticalVelocity = 0;
     }
 
