@@ -1,7 +1,7 @@
 // cars.js — Shared vehicle catalogue, upgrades & active-car helpers for Midnight Mind
 
 const DEFAULT_CAR_ID = "redCar";
-const MAX_UPGRADE_LEVEL = 5;
+const DEFAULT_WHEEL_IMAGE = "images/wheel_default.png";
 
 const CARS_CATALOG = [
     {
@@ -11,6 +11,14 @@ const CARS_CATALOG = [
         price: 0,
         ready: true,
         image: "images/red-car.png",
+
+        parts: {
+            chassis: "images/redCar_chassis.png",
+            rearWheel: "images/redCar_wheel_rear.png",
+            frontWheel: "images/redCar_wheel_front.png"
+        },
+
+        bodyWidth: 130,
         bodyWidth: 130,
         bodyHeight: 90,
         wheelBase: 62,
@@ -557,5 +565,15 @@ function getTunedCarStats(carId) {
         nitroMultiplier: base.nitroMultiplier + u.nitro * 0.08,
         airTorque: base.airTorque * (1 + u.handling * 0.07),
         maxAirRotationSpeed: base.maxAirRotationSpeed * (1 + u.handling * 0.04)
+    };
+}
+
+function getCarParts(car) {
+    const parts = car.parts || {};
+
+    return {
+        chassis: parts.chassis || car.image,
+        rearWheel: parts.rearWheel || DEFAULT_WHEEL_IMAGE,
+        frontWheel: parts.frontWheel || DEFAULT_WHEEL_IMAGE
     };
 }
