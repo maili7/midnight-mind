@@ -34,7 +34,10 @@ backgroundImage.src = "images/green-hills-background.png";
 const roadImage = new Image();
 roadImage.src = "images/green-hills-road.png";
 
-const carImage = new Image();
+let carImage = new Image();
+let chassisImage = new Image();
+let rearWheelImage = new Image();
+let frontWheelImage = new Image();
 
 function loadSelectedCarImage() {
     const selectedCar = getSelectedCar();
@@ -43,7 +46,12 @@ function loadSelectedCarImage() {
         return;
     }
 
+    const carParts = getCarParts(selectedCar);
+    
+    chassisImage.src = carParts.chassis;
     carImage.src = selectedCar.image;
+    rearWheelImage.src = carParts.rearWheel;
+    frontWheelImage.src = carParts.frontWheel;
 }
 
 loadSelectedCarImage();
@@ -55,6 +63,7 @@ carImage.onload = () => drawGame();
 let running = false;
 let lastTime = 0;
 let gameTime = 0;
+let wheelRotation = 0;
 
 let distance = 0;
 let furthestDistance = 0;
@@ -113,7 +122,12 @@ function applySelectedCar() {
     selectedCar = getSelectedCar();
     activeCarStats = getTunedCarStats(selectedCar.id);
 
+    const carParts = getCarParts(selectedCar);
+
     carImage.src = selectedCar.image;
+    chassisImage.src = carParts.chassis;
+    rearWheelImage.src = carParts.rearWheel;
+    frontWheelImage.src = carParts.frontWheel;
 
     car.width = selectedCar.bodyWidth;
     car.height = selectedCar.bodyHeight;
@@ -306,6 +320,11 @@ if (car.grounded && Math.abs(speed) > 0.1) {
         distance + speed * deltaTime
     );
 
+    // Rotate wheels according to actual distance travelled.
+    wheelRotation +=
+        (speed * deltaTime * PIXELS_PER_METRE) /
+        selectedCar.wheelRadius;
+    
     furthestDistance = Math.max(
         furthestDistance,
         distance
@@ -324,6 +343,30 @@ if (car.grounded && Math.abs(speed) > 0.1) {
 
     const currentSlope = terrainSlope(worldX);
     const slopeChange = currentSlope - car.previousSlope;
+
+    // Sample the road beneath each wheel.
+    const halfWheelBase = selectedCar.wheelBase / 2;
+
+    const frontSlope = terrainSlope(
+        worldX + halfWheelBase
+    );
+
+    const rearSlope = terrainSlope(
+        worldX - halfWheelBase
+    );
+
+    // Detect how sharply each wheel encounters a change in slope.
+    const frontSlopeChange = frontSlope - currentSlope;
+    const rearSlopeChange = rearSlope - currentSlope;
+
+    // Apply independent suspension compression.
+    if (car.grounded) {
+        car.frontSuspensionVelocity +=
+            frontSlopeChange * 18;
+
+        car.rearSuspensionVelocity +=
+            rearSlopeChange * 18;
+    }
 
     car.previousSlope = currentSlope;
 
@@ -451,39 +494,77 @@ if (car.grounded && Math.abs(speed) > 0.1) {
         car.verticalVelocity = 0;
     }
 
-    // Proper spring-damper integration (acceleration -> velocity -> displacement).
+    // Landing bounce spring-damper integration.
     if (car.grounded) {
-        const bounceMetres = car.landingBounce / PIXELS_PER_METRE;
-        const bounceVelMetres = car.landingBounceVelocity / PIXELS_PER_METRE;
+        const bounceMetres =
+            car.landingBounce / PIXELS_PER_METRE;
 
-        const springAccel = -(SUSPENSION_STIFFNESS / CAR_MASS) * bounceMetres;
-        const dampingAccel = -(SUSPENSION_DAMPING / CAR_MASS) * bounceVelMetres;
+        const bounceVelMetres =
+            car.landingBounceVelocity / PIXELS_PER_METRE;
+
+        const springAccel =
+            -(SUSPENSION_STIFFNESS / CAR_MASS) * bounceMetres;
+
+        const dampingAccel =
+            -(SUSPENSION_DAMPING / CAR_MASS) * bounceVelMetres;
 
         car.landingBounceVelocity +=
-            (springAccel + dampingAccel) * deltaTime * PIXELS_PER_METRE;
+            (springAccel + dampingAccel) *
+            deltaTime * PIXELS_PER_METRE;
 
-        car.landingBounce += car.landingBounceVelocity * deltaTime;
+        car.landingBounce +=
+            car.landingBounceVelocity *
+            deltaTime * PIXELS_PER_METRE;
 
-        // Clamp extreme displacement so it stays visually grounded.
-        car.landingBounce = Math.max(-18, Math.min(18, car.landingBounce));
+        if (car.landingBounce < 0) {
+            car.landingBounce = 0;
+            car.landingBounceVelocity = 0;
+        }
 
-        const roadTextureVibration =
-            Math.sin(distance * 0.035) *
-            Math.min(Math.abs(speed) / MAX_SPEED, 1) *
-            2.2;
-
-        car.suspension = roadTextureVibration + car.landingBounce;
-    } else {
-        car.landingBounceVelocity *= Math.exp(-4 * deltaTime);
-        car.landingBounce *= Math.exp(-4 * deltaTime);
         car.suspension = car.landingBounce;
-    }
 
-    checkLogs(deltaTime);
-    checkPickups();
+        // Independent front and rear suspension.
+        const suspensionDamping = SUSPENSION_DAMPING / CAR_MASS;
+        const suspensionSpring = SUSPENSION_STIFFNESS / CAR_MASS;
 
-    if (distance >= 3000) {
-        finishGame("You reached the end of Green Hills!");
+        // Front suspension.
+        const frontAcceleration =
+            -suspensionSpring * car.frontSuspension -
+            suspensionDamping * car.frontSuspensionVelocity;
+
+        car.frontSuspensionVelocity +=
+            frontAcceleration * deltaTime;
+
+        car.frontSuspension +=
+            car.frontSuspensionVelocity * deltaTime;
+
+        // Rear suspension.
+        const rearAcceleration =
+            -suspensionSpring * car.rearSuspension -
+            suspensionDamping * car.rearSuspensionVelocity;
+
+        car.rearSuspensionVelocity +=
+            rearAcceleration * deltaTime;
+
+        car.rearSuspension +=
+            car.rearSuspensionVelocity * deltaTime;
+
+        // Keep suspension movement within safe limits.
+        car.frontSuspension = Math.max(
+            -12,
+            Math.min(12, car.frontSuspension)
+        );
+
+        car.rearSuspension = Math.max(
+            -12,
+            Math.min(12, car.rearSuspension)
+        );
+    } else {
+        car.suspension = 0;
+        car.frontSuspension = 0;
+        car.rearSuspension = 0;
+        car.frontSuspensionVelocity = 0;
+        car.rearSuspensionVelocity = 0;
     }
 }
 
@@ -739,10 +820,49 @@ function drawSuspension(x, wheelY) {
     ctx.restore();
 }
 
-function drawCar() {
-    const groundY = terrainHeight(distance * 0.46 + car.x);
+function drawWheel(image, x, y) {
+    if (
+        image.complete &&
+        image.naturalWidth > 0
+    ) {
+        ctx.save();
 
+        ctx.translate(x, y);
+        ctx.rotate(wheelRotation);
+
+        const radius = selectedCar.wheelRadius;
+
+        ctx.drawImage(
+            image,
+            -radius,
+            -radius,
+            radius * 2,
+            radius * 2
+        );
+
+        ctx.restore();
+    }
+}
+
+
+function drawCar() {
+    const halfWheelBase = selectedCar.wheelBase / 2;
     const worldX = distance * 0.46 + car.x;
+
+    const groundY = terrainHeight(worldX);
+
+    const frontWorldX =
+        worldX + Math.cos(car.angle) * halfWheelBase;
+
+    const rearWorldX =
+        worldX - Math.cos(car.angle) * halfWheelBase;
+
+    const frontGroundY = terrainHeight(frontWorldX);
+    const rearGroundY = terrainHeight(rearWorldX);
+
+    // Calculate the road height difference at each wheel.
+    const frontWheelOffset = frontGroundY - groundY;
+    const rearWheelOffset = rearGroundY - groundY;
 
     let logImpact = 0;
 
@@ -778,15 +898,10 @@ function drawCar() {
 
     ctx.save();
 
-    ctx.translate(
-        car.x,
-        carY + bodyBounce
-    );
-
-    // Follow the actual road gradient.
+    ctx.translate(car.x, carY + bodyBounce);
     ctx.rotate(car.angle);
 
-    // Ground shadow becomes smaller as the car jumps.
+    // Ground shadow.
     const shadowScale = Math.max(
         0.35,
         1 - Math.abs(car.verticalOffset) / 180
@@ -798,7 +913,7 @@ function drawCar() {
     ctx.ellipse(
         0,
         28 + car.verticalOffset * 0.12,
-        (selectedCar.wheelBase / 2 + selectedCar.wheelRadius) * shadowScale,
+        (halfWheelBase + selectedCar.wheelRadius) * shadowScale,
         9 * shadowScale,
         0,
         0,
@@ -807,13 +922,19 @@ function drawCar() {
 
     ctx.fill();
 
-    // Draw the selected car using its individual dimensions.
+    // Draw chassis.
+    const bodyImage =
+        chassisImage.complete &&
+        chassisImage.naturalWidth > 0
+            ? chassisImage
+            : carImage;
+
     if (
-        carImage.complete &&
-        carImage.naturalWidth > 0
+        bodyImage.complete &&
+        bodyImage.naturalWidth > 0
     ) {
         ctx.drawImage(
-            carImage,
+            bodyImage,
             -selectedCar.bodyWidth / 2,
             selectedCar.wheelY - selectedCar.bodyHeight - 3,
             selectedCar.bodyWidth,
@@ -821,18 +942,33 @@ function drawCar() {
         );
     }
 
-    // Draw suspension at the selected car's wheel positions.
-    const suspensionMovement = car.suspension;
-    const halfWheelBase = selectedCar.wheelBase / 2;
+    // Independent front and rear wheel positions.
+    const frontWheelY =
+        selectedCar.wheelY +
+        frontWheelOffset +
+        car.frontSuspension;
 
-    drawSuspension(
+    const rearWheelY =
+        selectedCar.wheelY +
+        rearWheelOffset +
+        car.rearSuspension;
+
+    // Rear suspension and wheel.
+    drawSuspension(-halfWheelBase, rearWheelY);
+
+    drawWheel(
+        rearWheelImage,
         -halfWheelBase,
-        selectedCar.wheelY + suspensionMovement
+        rearWheelY
     );
 
-    drawSuspension(
+    // Front suspension and wheel.
+    drawSuspension(halfWheelBase, frontWheelY);
+
+    drawWheel(
+        frontWheelImage,
         halfWheelBase,
-        selectedCar.wheelY + suspensionMovement
+        frontWheelY
     );
 
     ctx.restore();
@@ -1385,6 +1521,12 @@ function startGame() {
     car.landingBounce = 0;
     car.landingBounceVelocity = 0;
     car.suspension = 0;
+
+    // Independent front and rear wheel suspension.
+    car.frontSuspension = 0;
+    car.rearSuspension = 0;
+    car.frontSuspensionVelocity = 0;
+    car.rearSuspensionVelocity = 0;
     car.previousSlope = terrainSlope(car.x);
     car.y = terrainHeight(car.x);
 
