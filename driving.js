@@ -117,6 +117,118 @@ let AIR_TORQUE = activeCarStats.airTorque;
 let MAX_AIR_ROTATION_SPEED = activeCarStats.maxAirRotationSpeed;
 const MAX_LANDING_ANGLE = 0.95;
 let NITRO_SPEED_MULTIPLIER = activeCarStats.nitroMultiplier;
+let accelerating = false;
+let braking = false;
+let nitroActive = false;
+
+const keys = {};
+
+let brakeHoldTimer = 0;
+let landingGraceTimer = 0;
+
+const car = {
+    x: 190,
+    y: 0,
+    width: selectedCar.bodyWidth,
+    height: selectedCar.bodyHeight,
+    angle: 0,
+    angularVelocity: 0,
+    airborneRotationAngle: 0,
+    suspension: 0,
+    grounded: true,
+    verticalVelocity: 0,
+    verticalOffset: 0,
+    landingBounce: 0,
+    landingBounceVelocity: 0,
+    previousSlope: 0
+};
+
+const hillPoints = [
+    { x: 0, y: 332 },
+    { x: 50, y: 336 },
+    { x: 100, y: 341 },
+    { x: 150, y: 347 },
+    { x: 200, y: 350 },
+    { x: 250, y: 340 },
+    { x: 300, y: 325 },
+    { x: 350, y: 316 },
+    { x: 390, y: 313 },
+    { x: 430, y: 321 },
+    { x: 470, y: 337 },
+    { x: 510, y: 358 },
+    { x: 550, y: 378 },
+    { x: 590, y: 397 },
+    { x: 630, y: 408 },
+    { x: 680, y: 410 },
+    { x: 730, y: 410 },
+    { x: 780, y: 411 },
+    { x: 830, y: 416 },
+    { x: 880, y: 414 },
+    { x: 920, y: 407 },
+    { x: 960, y: 394 },
+    { x: 1000, y: 380 },
+    { x: 1040, y: 365 },
+    { x: 1090, y: 395 },
+    { x: 1140, y: 430 },
+    { x: 1180, y: 438 },
+    { x: 1220, y: 390 },
+    { x: 1260, y: 320 },
+    { x: 1300, y: 290 },
+    { x: 1340, y: 330 },
+    { x: 1380, y: 410 },
+    { x: 1420, y: 430 },
+    { x: 1460, y: 370 },
+    { x: 1500, y: 300 },
+    { x: 1540, y: 315 },
+    { x: 1580, y: 400 },
+    { x: 1620, y: 420 },
+    { x: 1660, y: 350 },
+    { x: 1700, y: 280 },
+    { x: 1740, y: 300 },
+    { x: 1780, y: 390 },
+    { x: 1820, y: 430 },
+    { x: 1860, y: 360 },
+    { x: 1900, y: 330 }
+];
+
+const collectedCoins = new Set();
+const collectedFuel = new Set();
+const fuelEffects = [];
+
+const coinPositions = [
+    290, 390, 480, 565, 650, 750, 850
+];
+
+const fuelPositions = [
+    520, 820
+];
+
+const logs = [
+    {
+        x: 1180,
+        radius: 18,
+        angle: 0,
+        angularVelocity: 0,
+        displacement: 0,
+        velocity: 0
+    },
+    {
+        x: 1390,
+        radius: 22,
+        angle: 0,
+        angularVelocity: 0,
+        displacement: 0,
+        velocity: 0
+    },
+    {
+        x: 1530,
+        radius: 20,
+        angle: 0,
+        angularVelocity: 0,
+        displacement: 0,
+        velocity: 0
+    }
+];
 
 function applySelectedCar() {
     selectedCar = getSelectedCar();
