@@ -897,41 +897,72 @@ function drawBackground() {
     }
 }
 
+
 function drawSuspension(x, wheelY) {
     ctx.save();
 
-    ctx.strokeStyle = "#555b63";
-    ctx.lineWidth = 4;
+    const wheelTop = wheelY - selectedCar.wheelRadius;
+    const upperMountY = 0;
+    const lowerMountY = wheelTop - 3;
+
+    // Upper chassis mounting bracket.
+    ctx.strokeStyle = "#343b40";
+    ctx.lineWidth = 6;
     ctx.lineCap = "round";
 
-    // Upper suspension mount.
     ctx.beginPath();
-    ctx.moveTo(x, -5);
-    ctx.lineTo(x, 5);
+    ctx.moveTo(x - 7, upperMountY);
+    ctx.lineTo(x + 7, upperMountY);
     ctx.stroke();
 
-    // Suspension spring.
+    // Shock absorber outer body.
+    ctx.strokeStyle = "#555e65";
+    ctx.lineWidth = 7;
+
+    ctx.beginPath();
+    ctx.moveTo(x, upperMountY + 3);
+    ctx.lineTo(x, lowerMountY - 2);
+    ctx.stroke();
+
+    // Shock absorber inner piston.
+    ctx.strokeStyle = "#c5cbd0";
+    ctx.lineWidth = 3;
+
+    ctx.beginPath();
+    ctx.moveTo(x, upperMountY + 5);
+    ctx.lineTo(x, lowerMountY - 5);
+    ctx.stroke();
+
+    // Coil spring surrounding the shock.
+    const springTop = upperMountY + 8;
+    const springBottom = lowerMountY - 5;
+    const springLength = Math.max(8, springBottom - springTop);
+    const coils = 7;
+
     ctx.strokeStyle = "#d5a64b";
     ctx.lineWidth = 3;
 
-    const springStart = 5;
-    const springLength = Math.max(8, wheelY - selectedCar.wheelRadius - springStart);
-    const coils = 6;
-
     ctx.beginPath();
-    ctx.moveTo(x, springStart);
+    ctx.moveTo(x, springTop);
 
-    for (let i = 1; i <= coils; i++) {
-        const progress = i / coils;
+    for (let i = 1; i <= coils * 2; i++) {
+        const progress = i / (coils * 2);
 
         ctx.lineTo(
             x + (i % 2 === 0 ? -5 : 5),
-            springStart + springLength * progress
+            springTop + springLength * progress
         );
     }
 
-    ctx.lineTo(x, wheelY - selectedCar.wheelRadius);
+    ctx.lineTo(x, springBottom);
     ctx.stroke();
+
+    // Lower suspension mounting bracket.
+    ctx.fillStyle = "#343b40";
+
+    ctx.beginPath();
+    ctx.arc(x, lowerMountY, 4, 0, Math.PI * 2);
+    ctx.fill();
 
     ctx.restore();
 }
