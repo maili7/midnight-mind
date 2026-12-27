@@ -383,7 +383,7 @@ function updateCar(deltaTime) {
         Math.abs(speedMS);
 
     // Apply the slope's gravitational force.
-    const worldX = distance * 0.46 + car.x;
+    let worldX = distance * 0.46 + car.x;
     const slope = terrainSlope(worldX);
     const slopeAngle = Math.atan(slope);
 
@@ -436,6 +436,9 @@ if (car.grounded && Math.abs(speed) > 0.1) {
         distance + speed * deltaTime
     );
 
+    // Update world position after movement.
+    worldX = distance * 0.46 + car.x;
+    
     // Rotate wheels according to actual distance travelled.
     wheelRotation +=
         (speed * deltaTime * PIXELS_PER_METRE) /
