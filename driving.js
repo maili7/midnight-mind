@@ -383,7 +383,7 @@ function updateCar(deltaTime) {
         Math.abs(speedMS);
 
     // Apply the slope's gravitational force.
-    let worldX = distance * 0.46 + car.x;
+    const worldX = distance * 0.46 + car.x;
     const slope = terrainSlope(worldX);
     const slopeAngle = Math.atan(slope);
 
@@ -435,9 +435,6 @@ if (car.grounded && Math.abs(speed) > 0.1) {
         0,
         distance + speed * deltaTime
     );
-
-    // Update world position after movement.
-    worldX = distance * 0.46 + car.x;
     
     // Rotate wheels according to actual distance travelled.
     wheelRotation +=
@@ -820,11 +817,10 @@ function updateFlipEffects(deltaTime) {
 function drawBackground() {
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
 
-    const scroll = ((distance * 0.46) % WIDTH + WIDTH) % WIDTH;
+    const scroll = distance * 0.46;
 
-    // Draw both image layers using the same scrolling positions.
     for (let tile = -1; tile <= 1; tile++) {
-        const offsetX = tile * WIDTH - scroll;
+        const offsetX = tile * WIDTH - (scroll % WIDTH);
 
         // Background scenery.
         if (
@@ -838,15 +834,14 @@ function drawBackground() {
             ctx.moveTo(0, 0);
             ctx.lineTo(WIDTH, 0);
 
-            ctx.lineTo(960, 340);
-            ctx.lineTo(870, 355);
-            ctx.lineTo(760, 390);
-            ctx.lineTo(600, 378);
-            ctx.lineTo(500, 350);
-            ctx.lineTo(390, 335);
-            ctx.lineTo(300, 364);
-            ctx.lineTo(180, 353);
-            ctx.lineTo(0, 342);
+            for (let x = 0; x <= WIDTH; x += 10) {
+                const worldX = scroll + tile * WIDTH + x;
+
+                ctx.lineTo(
+                    x,
+                    terrainHeight(worldX)
+                );
+            }
 
             ctx.closePath();
             ctx.clip();
@@ -862,7 +857,7 @@ function drawBackground() {
             ctx.restore();
         }
 
-        // Road and soil — same movement as the background.
+        // Road and soil follow the actual physics terrain.
         if (
             roadImage.complete &&
             roadImage.naturalWidth > 0
@@ -871,20 +866,20 @@ function drawBackground() {
             ctx.translate(offsetX, 0);
 
             ctx.beginPath();
-            ctx.moveTo(0, 342);
-            ctx.lineTo(180, 353);
-            ctx.lineTo(300, 364);
-            ctx.lineTo(390, 335);
-            ctx.lineTo(500, 350);
-            ctx.lineTo(600, 378);
-            ctx.lineTo(760, 390);
-            ctx.lineTo(870, 355);
-            ctx.lineTo(960, 340);
+
+            for (let x = 0; x <= WIDTH; x += 10) {
+                const worldX = scroll + tile * WIDTH + x;
+
+                ctx.lineTo(
+                    x,
+                    terrainHeight(worldX)
+                );
+            }
 
             ctx.lineTo(WIDTH, HEIGHT);
             ctx.lineTo(0, HEIGHT);
-
             ctx.closePath();
+
             ctx.clip();
 
             ctx.drawImage(
@@ -899,7 +894,6 @@ function drawBackground() {
         }
     }
 }
-
 
 function drawSuspension(x, wheelY) {
     ctx.save();
