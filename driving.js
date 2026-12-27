@@ -1348,9 +1348,16 @@ function drawRuler() {
     const rulerRight = 730;
     const rulerWidth = rulerRight - rulerLeft;
 
+    const courseLength = 3000;
+
     const progress = Math.min(
-        distance / 3000,
+        Math.max(distance / courseLength, 0),
         1
+    );
+
+    const remaining = Math.max(
+        courseLength - distance,
+        0
     );
 
     const markerX =
@@ -1358,6 +1365,25 @@ function drawRuler() {
 
     ctx.save();
 
+    // Progress track.
+    ctx.lineCap = "round";
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+
+    ctx.beginPath();
+    ctx.moveTo(rulerLeft, 18);
+    ctx.lineTo(rulerRight, 18);
+    ctx.stroke();
+
+    // Completed distance.
+    ctx.strokeStyle = "#f7d45b";
+
+    ctx.beginPath();
+    ctx.moveTo(rulerLeft, 18);
+    ctx.lineTo(markerX, 18);
+    ctx.stroke();
+
+    // Position marker.
     ctx.fillStyle = "#f7d45b";
     ctx.strokeStyle = "#783b2c";
     ctx.lineWidth = 2;
@@ -1370,12 +1396,23 @@ function drawRuler() {
     ctx.fill();
     ctx.stroke();
 
+    // Distance covered.
     ctx.fillStyle = "#fff";
     ctx.font = "bold 12px Arial";
-    ctx.textAlign = "center";
+    ctx.textAlign = "left";
+
     ctx.fillText(
-        `${Math.floor(distance)} m`,
-        markerX,
+        `Covered: ${Math.floor(distance)} m`,
+        rulerLeft,
+        48
+    );
+
+    // Distance remaining.
+    ctx.textAlign = "right";
+
+    ctx.fillText(
+        `Remaining: ${Math.floor(remaining)} m`,
+        rulerRight,
         48
     );
 
