@@ -820,7 +820,11 @@ function drawBackground() {
     const scroll = distance * 0.46;
 
     for (let tile = -1; tile <= 1; tile++) {
-        const offsetX = tile * WIDTH - (scroll % WIDTH);
+        const offsetX =
+            tile * WIDTH - (scroll % WIDTH);
+
+        const tileWorldX =
+            scroll + offsetX;
 
         // Background scenery.
         if (
@@ -834,8 +838,9 @@ function drawBackground() {
             ctx.moveTo(0, 0);
             ctx.lineTo(WIDTH, 0);
 
-            for (let x = 0; x <= WIDTH; x += 10) {
-                const worldX = scroll + tile * WIDTH + x;
+            // Follow the terrain from right to left.
+            for (let x = WIDTH; x >= 0; x -= 10) {
+                const worldX = tileWorldX + x;
 
                 ctx.lineTo(
                     x,
@@ -857,7 +862,7 @@ function drawBackground() {
             ctx.restore();
         }
 
-        // Road and soil follow the actual physics terrain.
+        // Road and soil.
         if (
             roadImage.complete &&
             roadImage.naturalWidth > 0
@@ -868,7 +873,7 @@ function drawBackground() {
             ctx.beginPath();
 
             for (let x = 0; x <= WIDTH; x += 10) {
-                const worldX = scroll + tile * WIDTH + x;
+                const worldX = tileWorldX + x;
 
                 ctx.lineTo(
                     x,
