@@ -264,20 +264,55 @@ function applySelectedCar() {
 }
 
 function terrainHeight(x) {
-    for (let i = 0; i < hillPoints.length - 1; i++) {
-        const left = hillPoints[i];
-        const right = hillPoints[i + 1];
+    const points = hillPoints;
+
+    if (x <= points[0].x) {
+        return points[0].y;
+    }
+
+    if (x >= points[points.length - 1].x) {
+        return points[points.length - 1].y;
+    }
+
+    for (let i = 0; i < points.length - 1; i++) {
+        const left = points[i];
+        const right = points[i + 1];
 
         if (x >= left.x && x <= right.x) {
-            const progress =
-                (x - left.x) / (right.x - left.x);
+            const previous = points[Math.max(0, i - 1)];
+            const next = points[
+                Math.min(points.length - 1, i + 2)
+            ];
 
-            return left.y +
-                (right.y - left.y) * progress;
+            const width = right.x - left.x;
+
+            const t = (x - left.x) / width;
+            const t2 = t * t;
+            const t3 = t2 * t;
+
+            const slope1 =
+                (right.y - previous.y) /
+                (right.x - previous.x);
+
+            const slope2 =
+                (next.y - left.y) /
+                (next.x - left.x);
+
+            const h00 = 2 * t3 - 3 * t2 + 1;
+            const h10 = t3 - 2 * t2 + t;
+            const h01 = -2 * t3 + 3 * t2;
+            const h11 = t3 - t2;
+
+            return (
+                h00 * left.y +
+                h10 * width * slope1 +
+                h01 * right.y +
+                h11 * width * slope2
+            );
         }
     }
 
-    return hillPoints[hillPoints.length - 1].y;
+    return points[points.length - 1].y;
 }
 
 function terrainSlope(x) {
