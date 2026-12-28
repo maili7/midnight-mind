@@ -854,85 +854,46 @@ function drawBackground() {
 
     const scroll = distance * 0.46;
 
-    for (let tile = -1; tile <= 1; tile++) {
-        const offsetX =
-            tile * WIDTH - (scroll % WIDTH);
+    // Sky.
+    ctx.fillStyle = "#87CEEB";
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-        const tileWorldX =
-            scroll + offsetX;
+    // Draw the continuous soil beneath the terrain.
+    ctx.beginPath();
 
-        // Background scenery.
-        if (
-            backgroundImage.complete &&
-            backgroundImage.naturalWidth > 0
-        ) {
-            ctx.save();
-            ctx.translate(offsetX, 0);
+    for (let x = 0; x <= WIDTH; x += 5) {
+        const worldX = scroll + x;
 
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(WIDTH, 0);
-
-            // Follow the terrain from right to left.
-            for (let x = WIDTH; x >= 0; x -= 10) {
-                const worldX = tileWorldX + x;
-
-                ctx.lineTo(
-                    x,
-                    terrainHeight(worldX)
-                );
-            }
-
-            ctx.closePath();
-            ctx.clip();
-
-            ctx.drawImage(
-                backgroundImage,
-                0,
-                0,
-                WIDTH,
-                HEIGHT
-            );
-
-            ctx.restore();
-        }
-
-        // Road and soil.
-        if (
-            roadImage.complete &&
-            roadImage.naturalWidth > 0
-        ) {
-            ctx.save();
-            ctx.translate(offsetX, 0);
-
-            ctx.beginPath();
-
-            for (let x = 0; x <= WIDTH; x += 10) {
-                const worldX = tileWorldX + x;
-
-                ctx.lineTo(
-                    x,
-                    terrainHeight(worldX)
-                );
-            }
-
-            ctx.lineTo(WIDTH, HEIGHT);
-            ctx.lineTo(0, HEIGHT);
-            ctx.closePath();
-
-            ctx.clip();
-
-            ctx.drawImage(
-                roadImage,
-                0,
-                0,
-                WIDTH,
-                HEIGHT
-            );
-
-            ctx.restore();
-        }
+        ctx.lineTo(
+            x,
+            terrainHeight(worldX)
+        );
     }
+
+    ctx.lineTo(WIDTH, HEIGHT);
+    ctx.lineTo(0, HEIGHT);
+    ctx.closePath();
+
+    ctx.fillStyle = "#79502F";
+    ctx.fill();
+
+    // Draw the green driving surface along the terrain.
+    ctx.beginPath();
+
+    for (let x = 0; x <= WIDTH; x += 5) {
+        const worldX = scroll + x;
+
+        ctx.lineTo(
+            x,
+            terrainHeight(worldX)
+        );
+    }
+
+    ctx.strokeStyle = "#399447";
+    ctx.lineWidth = 22;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.stroke();
 }
 
 function drawSuspension(x, wheelY) {
