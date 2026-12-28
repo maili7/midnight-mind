@@ -89,8 +89,8 @@ let lastAirborneAngle = 0;
 let sessionFlipBonus = 0;
 let flipEffects = [];
 let sessionBackflips = 0;
-let sessionFrontflips = 0;
 
+let sessionFrontflips = 0;
 const FLIP_BONUS_POINTS = 250;
 const FULL_FLIP_THRESHOLD = Math.PI * 1.75;
 const MAX_NITRO = 100;
