@@ -853,48 +853,476 @@ function drawBackground() {
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
 
     const scroll = distance * 0.46;
+    const waterMotion = Date.now() * 0.001;
 
-    // Sky.
-    ctx.fillStyle = "#87CEEB";
+    // SKY AND ATMOSPHERE
+    const sky = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+
+    sky.addColorStop(0, "#56a9df");
+    sky.addColorStop(0.65, "#b9e2ed");
+    sky.addColorStop(1, "#e5edce");
+
+    ctx.fillStyle = sky;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-    // Draw the continuous soil beneath the terrain.
+    // SUNLIGHT
+    const sunGlow = ctx.createRadialGradient(
+        WIDTH * 0.78, 95, 10,
+        WIDTH * 0.78, 95, 150
+    );
+
+    sunGlow.addColorStop(0, "rgba(255,245,190,0.65)");
+    sunGlow.addColorStop(1, "rgba(255,245,190,0)");
+
+    ctx.fillStyle = sunGlow;
+    ctx.fillRect(0, 0, WIDTH, 260);
+
+    // DISTANT MOUNTAINS
+    function drawMountains(parallax, baseY, height, color, seed) {
+        ctx.beginPath();
+        ctx.moveTo(0, HEIGHT);
+
+        for (let x = 0; x <= WIDTH + 20; x += 10) {
+            const worldX = x + scroll * parallax;
+
+            const peak =
+                Math.sin(worldX * 0.002 + seed) * 0.5 +
+                Math.sin(worldX * 0.005 + seed * 2) * 0.3 +
+                Math.sin(worldX * 0.009) * 0.2;
+
+            const y = baseY - Math.abs(peak) * height;
+
+            ctx.lineTo(x, y);
+        }
+
+        ctx.lineTo(WIDTH, HEIGHT);
+        ctx.closePath();
+
+        ctx.fillStyle = color;
+        ctx.fill();
+    }
+
+    drawMountains(0.08, 270, 115, "#829c9b", 2);
+    drawMountains(0.14, 300, 85, "#648a79", 5);
+    drawMountains(0.22, 325, 65, "#426f56", 8);
+
+    // NATURAL LAKE SHORELINE
+    const shoreX = 590 - scroll * 0.08;
+
+    ctx.fillStyle = "#9a986c";
+    ctx.beginPath();
+    ctx.moveTo(shoreX - 225, 310);
+    ctx.quadraticCurveTo(
+        shoreX - 130, 322,
+        shoreX - 65, 330
+    );
+    ctx.quadraticCurveTo(
+        shoreX + 20, 337,
+        shoreX + 95, 328
+    );
+    ctx.quadraticCurveTo(
+        shoreX + 165, 320,
+        shoreX + 225, 310
+    );
+    ctx.lineTo(shoreX + 220, 338);
+    ctx.quadraticCurveTo(
+        shoreX,
+        350,
+        shoreX - 220,
+        338
+    );
+    ctx.closePath();
+    ctx.fill();
+    
+    // DISTANT LAKE
+    const lakeX = 590 - scroll * 0.08;
+
+    ctx.fillStyle = "#4c9fa9";
+    ctx.beginPath();
+    ctx.moveTo(lakeX - 190, 305);
+    ctx.quadraticCurveTo(
+        lakeX,
+        275,
+        lakeX + 190,
+        305
+    );
+    ctx.lineTo(lakeX + 220, 326);
+    ctx.quadraticCurveTo(
+        lakeX,
+        340,
+        lakeX - 220,
+        326
+    );
+    ctx.closePath();
+    ctx.fill();
+
+    // ROCKS ALONG THE LAKE SHORE
+    for (let i = 0; i < 13; i++) {
+        const rockX = lakeX - 185 + i * 30;
+        const rockY = 322 + (i % 3) * 4;
+        const rockSize = 5 + (i * 7 % 7);
+
+        ctx.fillStyle = "#68796f";
+        ctx.beginPath();
+        ctx.ellipse(
+            rockX,
+            rockY,
+            rockSize + 4,
+            rockSize * 0.65,
+            -0.15,
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
+
+        ctx.fillStyle = "#a2aa91";
+        ctx.beginPath();
+        ctx.ellipse(
+            rockX - 2,
+            rockY - 3,
+            rockSize * 0.45,
+            rockSize * 0.25,
+            -0.15,
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
+    }
+    
+    // LAKE LIGHT REFLECTIONS
+    ctx.strokeStyle = "rgba(205,239,226,0.55)";
+    ctx.lineWidth = 2;
+
+    for (let i = 0; i < 7; i++) {
+        const reflectionX =
+            lakeX - 100 + i * 30 +
+            Math.sin(waterMotion * 2 + i) * 5;
+        
+        ctx.beginPath();
+        ctx.moveTo(reflectionX, 310 + (i % 3) * 4);
+        ctx.lineTo(reflectionX + 18, 310 + (i % 3) * 4);
+        ctx.stroke();
+    } 
+
+    // MOUNTAIN WATERFALL
+    const waterfallX = lakeX + 65;
+
+    // Falling water with a natural, uneven shape.
+    ctx.fillStyle = "rgba(91,190,205,0.85)";
     ctx.beginPath();
 
-    for (let x = 0; x <= WIDTH; x += 5) {
-        const worldX = scroll + x;
+    ctx.moveTo(waterfallX - 13, 215);
 
-        ctx.lineTo(
-            x,
-            terrainHeight(worldX)
+    ctx.bezierCurveTo(
+        waterfallX - 18, 240,
+        waterfallX - 8, 260,
+        waterfallX - 15, 280
+    );
+
+    ctx.quadraticCurveTo(
+        waterfallX - 18, 295,
+        waterfallX - 22, 305
+    );
+
+    ctx.lineTo(waterfallX + 22, 305);
+
+    ctx.bezierCurveTo(
+        waterfallX + 15, 280,
+        waterfallX + 19, 255,
+        waterfallX + 13, 215
+    );
+
+    ctx.closePath();
+    ctx.fill();
+
+    // White water highlights.
+    ctx.strokeStyle = "rgba(225,250,255,0.85)";
+    ctx.lineWidth = 3;
+
+    for (let i = 0; i < 4; i++) {
+        const streakX =
+            waterfallX - 7 + i * 5 +
+            Math.sin(waterMotion * 3 + i) * 2;
+
+        ctx.beginPath();
+        ctx.moveTo(
+            streakX,
+            215 + ((waterMotion * 45 + i * 18) % 75)
         );
+        
+        ctx.lineTo(
+            streakX + 2,
+            Math.min(
+                305,
+                215 + ((waterMotion * 45 + i * 18) % 75) + 22
+            )
+        );
+        
+        ctx.stroke();
+    }
+
+    // Water splashing where the waterfall meets the lake.
+    ctx.fillStyle = "rgba(190,235,235,0.75)";
+    ctx.beginPath();
+    ctx.ellipse(
+        waterfallX,
+        306,
+        27,
+        5,
+        0,
+        0,
+        Math.PI * 2
+    );
+    ctx.fill();
+    
+    // CLOUDS
+    for (let i = 0; i < 7; i++) {
+        const cloudX =
+            ((i * 190 - scroll * 0.12) % (WIDTH + 220) +
+            WIDTH + 220) % (WIDTH + 220) - 100;
+
+        const cloudY = 65 + (i % 3) * 48;
+
+        ctx.fillStyle = "rgba(255,255,255,0.8)";
+
+        ctx.beginPath();
+        ctx.arc(cloudX, cloudY, 19, 0, Math.PI * 2);
+        ctx.arc(cloudX + 23, cloudY - 9, 25, 0, Math.PI * 2);
+        ctx.arc(cloudX + 49, cloudY, 19, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    // DISTANT FOREST
+    for (let i = -2; i < 30; i++) {
+        const worldX = i * 55;
+        const screenX = worldX - scroll * 0.32;
+
+        const x =
+            ((screenX % (WIDTH + 110)) + WIDTH + 110) %
+            (WIDTH + 110) - 55;
+
+        const treeHeight = 35 + (i * 17 % 30 + 30) % 30;
+
+        ctx.fillStyle = "#315f45";
+
+        ctx.beginPath();
+        ctx.moveTo(x, 350 - treeHeight);
+        ctx.lineTo(x - 24, 350);
+        ctx.lineTo(x + 24, 350);
+        ctx.closePath();
+        ctx.fill();
+    }
+    
+    // BROWN EARTH BENEATH THE TERRAIN
+    ctx.beginPath();
+
+    for (let x = 0; x <= WIDTH; x += 4) {
+        ctx.lineTo(x, terrainHeight(scroll + x));
     }
 
     ctx.lineTo(WIDTH, HEIGHT);
     ctx.lineTo(0, HEIGHT);
     ctx.closePath();
 
-    ctx.fillStyle = "#79502F";
-    ctx.fill();
+    const soil = ctx.createLinearGradient(0, 330, 0, HEIGHT);
+    soil.addColorStop(0, "#76502f");
+    soil.addColorStop(1, "#392b20");
 
-    // Draw the green driving surface along the terrain.
+    ctx.fillStyle = soil;
+    ctx.fill();
+    
+    const streamScroll = scroll * 0.18;
+    
+    // GRASSY STREAM BANKS
     ctx.beginPath();
 
-    for (let x = 0; x <= WIDTH; x += 5) {
-        const worldX = scroll + x;
+    for (let x = 0; x <= WIDTH; x += 10) {
+        const worldX = x + streamScroll;
 
-        ctx.lineTo(
-            x,
-            terrainHeight(worldX)
-        );
+        const streamY =
+            390 +
+            Math.sin(worldX * 0.006 - waterMotion * 1.8) * 24 +
+            Math.sin(worldX * 0.013) * 9;
+
+        ctx.lineTo(x, streamY - 13);
     }
 
-    ctx.strokeStyle = "#399447";
-    ctx.lineWidth = 22;
+    for (let x = WIDTH; x >= 0; x -= 10) {
+        const worldX = x + streamScroll;
+
+        const streamY =
+            390 +
+            Math.sin(worldX * 0.006 - waterMotion * 1.8) * 24 +
+            Math.sin(worldX * 0.013) * 9;
+
+        ctx.lineTo(x, streamY + 13);
+    }
+
+    ctx.closePath();
+    ctx.fillStyle = "#78964d";
+    ctx.fill();
+    
+    // WINDING VALLEY STREAM
+    
+    ctx.beginPath();
+
+    for (let x = 0; x <= WIDTH; x += 10) {
+        const worldX = x + streamScroll;
+
+        const streamY =
+            390 +
+            Math.sin(worldX * 0.006 - waterMotion * 1.8) * 24 +
+            Math.sin(worldX * 0.013) * 9;
+
+        ctx.lineTo(x, streamY);
+    }
+
+    ctx.strokeStyle = "#438f9e";
+    ctx.lineWidth = 12;
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    // STREAM LIGHT REFLECTION
+    ctx.beginPath();
+
+    for (let x = 0; x <= WIDTH; x += 10) {
+        const worldX = x + streamScroll;
+
+        const streamY =
+            390 +
+            Math.sin(worldX * 0.006 - waterMotion * 1.8) * 24 +
+            Math.sin(worldX * 0.013) * 9;
+
+        ctx.lineTo(x, streamY - 2);
+    }
+
+    ctx.strokeStyle = "rgba(190,235,230,0.7)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    
+    // GREEN GRASS SURFACE
+    ctx.beginPath();
+
+    for (let x = 0; x <= WIDTH; x += 4) {
+        ctx.lineTo(x, terrainHeight(scroll + x));
+    }
+
+    ctx.strokeStyle = "#3b963e";
+    ctx.lineWidth = 30;
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
     ctx.stroke();
+
+    // NATURAL GRASS HIGHLIGHTS
+    ctx.beginPath();
+
+    for (let x = 0; x <= WIDTH; x += 4) {
+        ctx.lineTo(x, terrainHeight(scroll + x) - 5);
+    }
+
+    ctx.strokeStyle = "#79bd50";
+    ctx.lineWidth = 5;
+    ctx.lineJoin = "round";
+    ctx.stroke();
 }
+
+function drawWorldDetails() {
+    const scroll = distance * 0.46;
+
+    // Far forest layer.
+    for (let i = 0; i < 55; i++) {
+        const worldX = i * 125 + 30;
+        const screenX = worldX - scroll * 0.18;
+
+        if (screenX < -80 || screenX > WIDTH + 80) {
+            continue;
+        }
+
+        const groundY = 345 - (i % 4) * 8;
+        const treeHeight = 30 + (i * 13 % 25);
+
+        ctx.fillStyle = "#315e43";
+        ctx.beginPath();
+        ctx.moveTo(screenX, groundY - treeHeight - 28);
+        ctx.lineTo(screenX - 22, groundY);
+        ctx.lineTo(screenX + 22, groundY);
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    // Main forest layer.
+    for (let i = 0; i < 45; i++) {
+        const worldX = i * 145 + 70;
+        const screenX = worldX - scroll * 0.32;
+
+        if (screenX < -100 || screenX > WIDTH + 100) {
+            continue;
+        }
+
+        const groundY = Math.min(
+            terrainHeight(scroll + screenX) - 35,
+            365
+        );
+
+        const treeHeight = 35 + (i * 19 % 35);
+
+        ctx.fillStyle = "#65452d";
+        ctx.fillRect(
+            screenX - 4,
+            groundY - treeHeight,
+            8,
+            treeHeight
+        );
+
+        ctx.fillStyle = "#245c35";
+        ctx.beginPath();
+        ctx.moveTo(screenX, groundY - treeHeight - 38);
+        ctx.lineTo(screenX - 25, groundY - treeHeight + 5);
+        ctx.lineTo(screenX + 25, groundY - treeHeight + 5);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#397d40";
+        ctx.beginPath();
+        ctx.moveTo(screenX, groundY - treeHeight - 22);
+        ctx.lineTo(screenX - 21, groundY - treeHeight + 17);
+        ctx.lineTo(screenX + 21, groundY - treeHeight + 17);
+        ctx.closePath();
+        ctx.fill();
+    }
+}
+
+    // Distant mountain vegetation in natural clusters.
+    for (let i = 0; i < 35; i++) {
+        const worldX = i * 155 + (i % 3) * 37;
+        const screenX = worldX - scroll * 0.10;
+
+        if (screenX < -80 || screenX > WIDTH + 80) {
+            continue;
+        }
+
+        const groundY = 315 - (i % 5) * 9;
+
+        // Three varied plants form each cluster.
+        for (let j = 0; j < 3; j++) {
+            const offsetX = (j - 1) * 13;
+            const bushSize = 7 + ((i * 7 + j * 5) % 10);
+            const bushY = groundY + (j % 2) * 5;
+
+            ctx.fillStyle =
+                j === 1 ? "#71936b" : "#527b58";
+
+            ctx.beginPath();
+            ctx.arc(
+                screenX + offsetX,
+                bushY,
+                bushSize,
+                0,
+                Math.PI * 2
+            );
+            ctx.fill();
+        }
+    }
 
 function drawSuspension(x, wheelY) {
     ctx.save();
@@ -1574,6 +2002,8 @@ function drawHUD() {
 
 function drawGame() {
     drawBackground();
+    drawWorldDetails();
+
     drawCoins();
     drawFuelPickups();
     drawLogs();
