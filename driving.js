@@ -1324,6 +1324,67 @@ function drawWorldDetails() {
         }
     }
 
+function drawRoad() {
+    const scroll = distance * 0.46;
+
+    // ROAD FOUNDATION
+    ctx.beginPath();
+
+    for (let x = 0; x <= WIDTH; x += 5) {
+        const worldX = scroll + x;
+        const roadY = terrainHeight(worldX) + 17;
+
+        if (x === 0) {
+            ctx.moveTo(x, roadY);
+        } else {
+            ctx.lineTo(x, roadY);
+        }
+    }
+
+    // Main dirt road.
+    ctx.strokeStyle = "#9b7950";
+    ctx.lineWidth = 34;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.stroke();
+
+    // Darker compacted centre.
+    ctx.beginPath();
+
+    for (let x = 0; x <= WIDTH; x += 5) {
+        const roadY = terrainHeight(scroll + x) + 17;
+
+        if (x === 0) {
+            ctx.moveTo(x, roadY);
+        } else {
+            ctx.lineTo(x, roadY);
+        }
+    }
+
+    ctx.strokeStyle = "#80613f";
+    ctx.lineWidth = 23;
+    ctx.stroke();
+
+    // Subtle tyre tracks.
+    for (const offset of [-7, 7]) {
+        ctx.beginPath();
+
+        for (let x = 0; x <= WIDTH; x += 5) {
+            const roadY = terrainHeight(scroll + x) + 17 + offset;
+
+            if (x === 0) {
+                ctx.moveTo(x, roadY);
+            } else {
+                ctx.lineTo(x, roadY);
+            }
+        }
+
+        ctx.strokeStyle = "rgba(65, 48, 31, 0.28)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    }
+}
+
 function drawSuspension(x, wheelY) {
     ctx.save();
 
@@ -2002,6 +2063,7 @@ function drawHUD() {
 
 function drawGame() {
     drawBackground();
+    drawRoad();
     drawWorldDetails();
 
     drawCoins();
