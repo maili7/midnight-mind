@@ -1322,6 +1322,7 @@ function drawWorldDetails() {
             ctx.fill();
         }
     }
+}
 
 function drawRoad() {
     const scroll = distance * 0.46;
