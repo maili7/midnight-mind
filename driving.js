@@ -1290,7 +1290,6 @@ function drawWorldDetails() {
         ctx.closePath();
         ctx.fill();
     }
-}
 
     // Distant mountain vegetation in natural clusters.
     for (let i = 0; i < 35; i++) {
