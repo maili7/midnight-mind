@@ -1224,6 +1224,41 @@ function drawBackground() {
     ctx.lineWidth = 5;
     ctx.lineJoin = "round";
     ctx.stroke();
+    // NATURAL GRASS BLADES ALONG THE HILLS
+    const grassStart = Math.floor(scroll / 18) * 18;
+
+    for (
+        let worldX = grassStart;
+        worldX < scroll + WIDTH + 18;
+        worldX += 18
+    ) {
+        const screenX = worldX - scroll;
+        const groundY = terrainHeight(worldX) - 12;
+
+        const bladeHeight =
+            4 + Math.abs(Math.sin(worldX * 0.17)) * 7;
+
+        const bladeLean =
+            Math.sin(worldX * 0.31) * 4;
+
+        ctx.strokeStyle =
+            Math.sin(worldX * 0.13) > 0
+                ? "#4d9c39"
+                : "#a0c95b";
+
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+
+        ctx.moveTo(screenX, groundY);
+        ctx.quadraticCurveTo(
+            screenX + bladeLean,
+            groundY - bladeHeight * 0.6,
+            screenX + bladeLean * 1.5,
+            groundY - bladeHeight
+        );
+
+        ctx.stroke();
+    }    
 }
 
 function drawWorldDetails() {
