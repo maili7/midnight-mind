@@ -1092,7 +1092,7 @@ function drawBackground() {
         ctx.fill();
     }
 
-    // DISTANT FOREST
+    // DISTANT FOREST — NATURAL TREE SILHOUETTES
     for (let i = -2; i < 30; i++) {
         const worldX = i * 55;
         const screenX = worldX - scroll * 0.32;
@@ -1101,15 +1101,73 @@ function drawBackground() {
             ((screenX % (WIDTH + 110)) + WIDTH + 110) %
             (WIDTH + 110) - 55;
 
-        const treeHeight = 35 + (i * 17 % 30 + 30) % 30;
+        const variation = Math.abs(Math.sin(i * 12.7));
 
-        ctx.fillStyle = "#315f45";
+        const treeHeight = 38 + variation * 35;
+        const treeWidth = 17 + variation * 13;
+        const treeBase = 350;
 
+        // Tree trunk.
+        ctx.fillStyle = "#493f30";
+        ctx.fillRect(
+            x - 4,
+            treeBase - treeHeight * 0.55,
+            8,
+            treeHeight * 0.55
+        );
+
+        // Main foliage.
+        ctx.fillStyle = "#244d38";
         ctx.beginPath();
-        ctx.moveTo(x, 350 - treeHeight);
-        ctx.lineTo(x - 24, 350);
-        ctx.lineTo(x + 24, 350);
-        ctx.closePath();
+        ctx.ellipse(
+            x,
+            treeBase - treeHeight * 0.65,
+            treeWidth,
+            treeHeight * 0.42,
+            0,
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
+
+        // Uneven upper canopy.
+        ctx.fillStyle = "#326746";
+        ctx.beginPath();
+        ctx.arc(
+            x - treeWidth * 0.45,
+            treeBase - treeHeight * 0.78,
+            treeWidth * 0.62,
+            0,
+            Math.PI * 2
+        );
+        ctx.arc(
+            x + treeWidth * 0.4,
+            treeBase - treeHeight * 0.8,
+            treeWidth * 0.68,
+            0,
+            Math.PI * 2
+        );
+        ctx.arc(
+            x,
+            treeBase - treeHeight * 0.95,
+            treeWidth * 0.62,
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
+
+        // Sunlit foliage.
+        ctx.fillStyle = "rgba(112,153,76,0.45)";
+        ctx.beginPath();
+        ctx.ellipse(
+            x - treeWidth * 0.3,
+            treeBase - treeHeight * 0.91,
+            treeWidth * 0.35,
+            treeHeight * 0.13,
+            -0.3,
+            0,
+            Math.PI * 2
+        );
         ctx.fill();
     }
     
@@ -1285,7 +1343,23 @@ function drawWorldDetails() {
         ctx.fill();
     }
 
-    // Main forest layer.
+ctx.fillStyle = "#245c35";
+        ctx.beginPath();
+        ctx.moveTo(screenX, groundY - treeHeight - 38);
+        ctx.lineTo(screenX - 25, groundY - treeHeight + 5);
+        ctx.lineTo(screenX + 25, groundY - treeHeight + 5);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#397d40";
+        ctx.beginPath();
+        ctx.moveTo(screenX, groundY - treeHeight - 22);
+        ctx.lineTo(screenX - 21, groundY - treeHeight + 17);
+        ctx.lineTo(screenX + 21, groundY - treeHeight + 17);
+        ctx.closePath();
+        ctx.fill();
+    
+    // MAIN FOREST LAYER — NATURAL TREES
     for (let i = 0; i < 45; i++) {
         const worldX = i * 145 + 70;
         const screenX = worldX - scroll * 0.32;
@@ -1300,29 +1374,66 @@ function drawWorldDetails() {
         );
 
         const treeHeight = 35 + (i * 19 % 35);
+        const trunkWidth = 7 + (i % 3);
 
+        // Tree trunk.
         ctx.fillStyle = "#65452d";
         ctx.fillRect(
-            screenX - 4,
+            screenX - trunkWidth / 2,
             groundY - treeHeight,
-            8,
+            trunkWidth,
             treeHeight
         );
 
+        // Main leafy crown.
+        const crownY = groundY - treeHeight - 12;
+        const crownWidth = 25 + (i % 4) * 4;
+        const crownHeight = 23 + (i % 3) * 4;
+
         ctx.fillStyle = "#245c35";
         ctx.beginPath();
-        ctx.moveTo(screenX, groundY - treeHeight - 38);
-        ctx.lineTo(screenX - 25, groundY - treeHeight + 5);
-        ctx.lineTo(screenX + 25, groundY - treeHeight + 5);
-        ctx.closePath();
+        ctx.ellipse(
+            screenX,
+            crownY,
+            crownWidth,
+            crownHeight,
+            0,
+            0,
+            Math.PI * 2
+        );
         ctx.fill();
 
+        // Overlapping leaves.
         ctx.fillStyle = "#397d40";
         ctx.beginPath();
-        ctx.moveTo(screenX, groundY - treeHeight - 22);
-        ctx.lineTo(screenX - 21, groundY - treeHeight + 17);
-        ctx.lineTo(screenX + 21, groundY - treeHeight + 17);
-        ctx.closePath();
+        ctx.arc(
+            screenX - crownWidth * 0.55,
+            crownY + 5,
+            crownHeight * 0.65,
+            0,
+            Math.PI * 2
+        );
+        ctx.arc(
+            screenX + crownWidth * 0.55,
+            crownY + 4,
+            crownHeight * 0.7,
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
+
+        // Sunlit leaves.
+        ctx.fillStyle = "rgba(139,190,85,0.55)";
+        ctx.beginPath();
+        ctx.ellipse(
+            screenX - 7,
+            crownY - 8,
+            crownWidth * 0.42,
+            crownHeight * 0.3,
+            -0.3,
+            0,
+            Math.PI * 2
+        );
         ctx.fill();
     }
 
