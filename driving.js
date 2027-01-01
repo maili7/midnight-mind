@@ -509,13 +509,11 @@ if (car.grounded && Math.abs(speed) > 0.1) {
 
     // Apply independent suspension compression.
     if (car.grounded) {
-        const suspensionResponse = 18 * deltaTime * 60;
-
         car.frontSuspensionVelocity +=
-            frontSlopeChange * suspensionResponse;
+            frontSlopeChange * 18;
 
         car.rearSuspensionVelocity +=
-            rearSlopeChange * suspensionResponse;
+            rearSlopeChange * 18;
     }
     
     car.previousSlope = currentSlope;
