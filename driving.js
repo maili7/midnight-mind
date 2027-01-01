@@ -418,7 +418,7 @@ function updateCar(deltaTime) {
         Math.abs(speedMS);
 
     // Apply the slope's gravitational force.
-    const worldX = distance * 0.46 + car.x;
+    let worldX = distance * 0.46 + car.x;
     const slope = terrainSlope(worldX);
     const slopeAngle = Math.atan(slope);
 
@@ -491,6 +491,7 @@ if (car.grounded && Math.abs(speed) > 0.1) {
     }
 
     car.x = trackPosition();
+    worldX = distance * 0.46 + car.x;
 
     const currentSlope = terrainSlope(worldX);
     const slopeChange = currentSlope - car.previousSlope;
@@ -506,19 +507,17 @@ if (car.grounded && Math.abs(speed) > 0.1) {
         worldX - halfWheelBase
     );
 
-    // Detect how sharply each wheel encounters a change in slope.
-    const frontSlopeChange = frontSlope - currentSlope;
-    const rearSlopeChange = rearSlope - currentSlope;
-
     // Apply independent suspension compression.
     if (car.grounded) {
+        const suspensionResponse = 18 * deltaTime * 60;
+
         car.frontSuspensionVelocity +=
-            frontSlopeChange * 18;
+            frontSlopeChange * suspensionResponse;
 
         car.rearSuspensionVelocity +=
-            rearSlopeChange * 18;
+            rearSlopeChange * suspensionResponse;
     }
-
+    
     car.previousSlope = currentSlope;
 
     // Launch from the road when the wheels lose contact.
