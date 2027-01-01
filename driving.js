@@ -1342,22 +1342,6 @@ function drawWorldDetails() {
         ctx.closePath();
         ctx.fill();
     }
-
-ctx.fillStyle = "#245c35";
-        ctx.beginPath();
-        ctx.moveTo(screenX, groundY - treeHeight - 38);
-        ctx.lineTo(screenX - 25, groundY - treeHeight + 5);
-        ctx.lineTo(screenX + 25, groundY - treeHeight + 5);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = "#397d40";
-        ctx.beginPath();
-        ctx.moveTo(screenX, groundY - treeHeight - 22);
-        ctx.lineTo(screenX - 21, groundY - treeHeight + 17);
-        ctx.lineTo(screenX + 21, groundY - treeHeight + 17);
-        ctx.closePath();
-        ctx.fill();
     
     // MAIN FOREST LAYER — NATURAL TREES
     for (let i = 0; i < 45; i++) {
