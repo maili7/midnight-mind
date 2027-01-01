@@ -506,6 +506,12 @@ if (car.grounded && Math.abs(speed) > 0.1) {
     const rearSlope = terrainSlope(
         worldX - halfWheelBase
     );
+    
+    const frontSlopeChange =
+        frontSlope - car.previousSlope;
+
+    const rearSlopeChange =
+        rearSlope - car.previousSlope;    
 
     // Apply independent suspension compression.
     if (car.grounded) {
