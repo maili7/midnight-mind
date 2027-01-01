@@ -11,14 +11,12 @@ const CARS_CATALOG = [
         price: 0,
         ready: true,
         image: "images/red-car.png",
-
+        
         parts: {
             chassis: "images/redCar_chassis.png",
             rearWheel: "images/redCar_wheel_rear.png",
             frontWheel: "images/redCar_wheel_front.png"
         },
-
-        bodyWidth: 130,
         bodyWidth: 130,
         bodyHeight: 90,
         wheelBase: 62,
